@@ -286,3 +286,21 @@ object AppUpdateShouldCheckFingerprint : Fingerprint(
     returnType = "Z",
     parameters = listOf("Ljava/lang/String;")
 )
+
+// Google Sign-In entry points for MicroG-RE presence prompt
+
+object ComposeGoogleLoginStrategyFingerprint : Fingerprint(
+    definingClass = "Lcom/jwkj/account/compose/thirdlogin/GoogleLoginStrategy;",
+    name = "c",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "V",
+    parameters = emptyList()
+)
+
+object LegacyGoogleLoginStrategyFingerprint : Fingerprint(
+    definingClass = "Lcom/jwkj/impl_third/strategy/GoogleLoginStrategy;",
+    name = "a",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "V",
+    parameters = listOf("Landroid/app/Activity;", "Lfk/a;")
+)

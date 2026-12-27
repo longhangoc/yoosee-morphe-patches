@@ -138,6 +138,34 @@ val gmsCoreSupportPatch = patch(
             """
         )
 
+        // 3b. When the user taps Google Sign-In without Morphe MicroG-RE installed,
+        //     show a clear dialog guiding them to download MicroG-RE instead of failing silently.
+        ComposeGoogleLoginStrategyFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-virtual { p0 }, Lcom/jwkj/account/compose/thirdlogin/a;->d()Landroid/app/Activity;
+                move-result-object v0
+                invoke-static { v0 }, $EXTENSION_CLASS->ensureMicroGOrPrompt(Landroid/content/Context;)Z
+                move-result v0
+                if-nez v0, :morphe_microg_ok_compose
+                return-void
+                :morphe_microg_ok_compose
+                nop
+            """
+        )
+
+        LegacyGoogleLoginStrategyFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static { p1 }, $EXTENSION_CLASS->ensureMicroGOrPrompt(Landroid/content/Context;)Z
+                move-result v0
+                if-nez v0, :morphe_microg_ok_legacy
+                return-void
+                :morphe_microg_ok_legacy
+                nop
+            """
+        )
+
         // 4. Rewrite GMS / C2DM / Auth / Identity strings inside DEX bytecode.
         val exactReplacements = listOf(
             "com.google" to GMS_CORE_VENDOR_GROUP_ID,
