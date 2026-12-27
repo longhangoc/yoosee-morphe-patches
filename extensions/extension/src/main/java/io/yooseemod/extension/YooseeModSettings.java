@@ -28,6 +28,8 @@ public final class YooseeModSettings {
 
     public static final String KEY_BLOCK_ADS = "block_ads";
     public static final String KEY_BLOCK_REWARD_ADS = "block_reward_ads";
+    public static final String KEY_HIDE_PROMO_BANNERS = "hide_promo_banners";
+    public static final String KEY_HIDE_PROMO_POPUPS = "hide_promo_popups";
     public static final String KEY_HIDE_H5_MALL = "hide_h5_mall";
     public static final String KEY_HIDE_FREE_AD_BTN = "hide_free_ad_btn";
     public static final String KEY_BLOCK_AD_TRACKING = "block_ad_tracking";
@@ -71,6 +73,14 @@ public final class YooseeModSettings {
 
     public static boolean isBlockRewardAds() {
         return getBool(KEY_BLOCK_REWARD_ADS, false);
+    }
+
+    public static boolean isHidePromoBanners() {
+        return getBool(KEY_HIDE_PROMO_BANNERS, true);
+    }
+
+    public static boolean isHidePromoPopups() {
+        return getBool(KEY_HIDE_PROMO_POPUPS, true);
     }
 
     public static boolean isHideH5Mall() {
@@ -233,6 +243,8 @@ public final class YooseeModSettings {
         final String[] keys = new String[]{
                 KEY_BLOCK_ADS,
                 KEY_BLOCK_REWARD_ADS,
+                KEY_HIDE_PROMO_BANNERS,
+                KEY_HIDE_PROMO_POPUPS,
                 KEY_HIDE_H5_MALL,
                 KEY_HIDE_FREE_AD_BTN,
                 KEY_BLOCK_AD_TRACKING,
@@ -242,6 +254,8 @@ public final class YooseeModSettings {
         final String[] labels = new String[]{
                 "Chặn quảng cáo (Splash & Banner)",
                 "Chặn video thưởng (Rewarded Ad)",
+                "Ẩn banner khuyến mãi & icon nổi",
+                "Chặn popup quảng bá (AI, Cộng đồng, Quà)",
                 "Ẩn tab H5 / Mall",
                 "Ẩn nút \"Bỏ quảng cáo\" (FreeAdButton)",
                 "Chặn gửi thống kê quảng cáo",
@@ -251,6 +265,8 @@ public final class YooseeModSettings {
         final boolean[] checked = new boolean[]{
                 prefs.getBoolean(KEY_BLOCK_ADS, true),
                 prefs.getBoolean(KEY_BLOCK_REWARD_ADS, false),
+                prefs.getBoolean(KEY_HIDE_PROMO_BANNERS, true),
+                prefs.getBoolean(KEY_HIDE_PROMO_POPUPS, true),
                 prefs.getBoolean(KEY_HIDE_H5_MALL, true),
                 prefs.getBoolean(KEY_HIDE_FREE_AD_BTN, true),
                 prefs.getBoolean(KEY_BLOCK_AD_TRACKING, true),

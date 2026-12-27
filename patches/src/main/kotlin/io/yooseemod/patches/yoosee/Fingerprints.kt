@@ -58,3 +58,101 @@ object SensorsDataTrackFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf("Ljava/lang/String;", "Lorg/json/JSONObject;")
 )
+
+// First-party promotion banners, floating promo icons & fullscreen popups (NoticeMgrApiImpl)
+
+object NoticeMgrGetDevListTopBannerFingerprint : Fingerprint(
+    definingClass = "Lcom/jwsd/impl_msg_center/notice_mgr/NoticeMgrApiImpl;",
+    name = "getDevListTopBanner",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "Ljava/util/List;",
+    parameters = emptyList()
+)
+
+object NoticeMgrGetEventPageBannerFingerprint : Fingerprint(
+    definingClass = "Lcom/jwsd/impl_msg_center/notice_mgr/NoticeMgrApiImpl;",
+    name = "getEventPageBanner",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "Ljava/util/List;",
+    parameters = emptyList()
+)
+
+object NoticeMgrGetFloatBannerFingerprint : Fingerprint(
+    definingClass = "Lcom/jwsd/impl_msg_center/notice_mgr/NoticeMgrApiImpl;",
+    name = "getFloatBanner",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "Lcom/jwkj/t_saas/bean/http/SystemMessage\$Data\$Banner;",
+    parameters = emptyList()
+)
+
+object NoticeMgrGetHomeBannerFingerprint : Fingerprint(
+    definingClass = "Lcom/jwsd/impl_msg_center/notice_mgr/NoticeMgrApiImpl;",
+    name = "getHomeBanner",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "Ljava/util/List;",
+    parameters = emptyList()
+)
+
+object NoticeMgrGetMainHeadBannerFingerprint : Fingerprint(
+    definingClass = "Lcom/jwsd/impl_msg_center/notice_mgr/NoticeMgrApiImpl;",
+    name = "getMainHeadBanner",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "Lcom/jwkj/t_saas/bean/http/SystemMessage\$Data\$Banner;",
+    parameters = emptyList()
+)
+
+object NoticeMgrGetMainNoticeFingerprint : Fingerprint(
+    definingClass = "Lcom/jwsd/impl_msg_center/notice_mgr/NoticeMgrApiImpl;",
+    name = "getMainNotice",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "Lnp/a;",
+    parameters = emptyList()
+)
+
+object NoticeMgrGetMonitorEventBannerFingerprint : Fingerprint(
+    definingClass = "Lcom/jwsd/impl_msg_center/notice_mgr/NoticeMgrApiImpl;",
+    name = "getMonitorEventBanner",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "Ljava/util/List;",
+    parameters = emptyList()
+)
+
+object NoticeMgrGetMonitorFloatBannerFingerprint : Fingerprint(
+    definingClass = "Lcom/jwsd/impl_msg_center/notice_mgr/NoticeMgrApiImpl;",
+    name = "getMonitorFloatBanner",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "Ljava/util/List;",
+    parameters = emptyList()
+)
+
+object NoticeMgrGetMyBannerFingerprint : Fingerprint(
+    definingClass = "Lcom/jwsd/impl_msg_center/notice_mgr/NoticeMgrApiImpl;",
+    name = "getMyBanner",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "Ljava/util/List;",
+    parameters = emptyList()
+)
+
+object NoticeMgrGetPushMainNoticeFingerprint : Fingerprint(
+    definingClass = "Lcom/jwsd/impl_msg_center/notice_mgr/NoticeMgrApiImpl;",
+    name = "getPushMainNotice",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "Lnp/a;",
+    parameters = emptyList()
+)
+
+object NoticeMgrObtainNextMonitorEventBannerFingerprint : Fingerprint(
+    definingClass = "Lcom/jwsd/impl_msg_center/notice_mgr/NoticeMgrApiImpl;",
+    name = "obtainNextMonitorEventBanner",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "Lcom/jwkj/t_saas/bean/http/SystemMessage\$Data\$Banner;",
+    parameters = emptyList()
+)
+
+object NoticeMgrObtainNextMonitorFloatBannerFingerprint : Fingerprint(
+    definingClass = "Lcom/jwsd/impl_msg_center/notice_mgr/NoticeMgrApiImpl;",
+    name = "obtainNextMonitorFloatBanner",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "Lcom/jwkj/t_saas/bean/http/SystemMessage\$Data\$Banner;",
+    parameters = emptyList()
+)

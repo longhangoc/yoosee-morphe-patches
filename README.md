@@ -20,6 +20,10 @@ Bộ Morphe Patches tùy chỉnh cho ứng dụng **Yoosee 6.48.1**, đi kèm me
    - Tắt upload thống kê quảng cáo định kỳ (`GwAdManager.uploadAdData()`).
    - Tắt gửi event tracking qua **SensorsData** (`SensorsDataAPI.track(String, JSONObject)`).
 
+4. **`Block Yoosee Promo Banners & Popups`**
+   - Chặn toàn bộ banner khuyến mãi nội bộ (`Gói tháng mua 1 tặng 1`, `Gói năm tặng 3 tháng`) và icon nổi góc phải từ `NoticeMgrApiImpl` (`getHomeBanner`, `getMyBanner`, `getFloatBanner`, `getDevListTopBanner`, `getEventPageBanner`, `getMonitorEventBanner`, `getMonitorFloatBanner`, `getMainHeadBanner`, `obtainNextMonitorEventBanner`, `obtainNextMonitorFloatBanner`).
+   - Chặn popup toàn màn hình quảng bá (`Hình ảnh sắc nét với AI`, `Tham gia Cộng đồng Nhận Quà Thưởng`) từ `NoticeMgrApiImpl.getMainNotice()` và `getPushMainNotice()`.
+
 ## Cách build
 
 Yêu cầu: **JDK 21+** và **Android SDK** (đặt biến môi trường `ANDROID_HOME`).
