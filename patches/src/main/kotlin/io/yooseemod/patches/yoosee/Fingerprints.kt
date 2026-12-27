@@ -156,3 +156,34 @@ object NoticeMgrObtainNextMonitorFloatBannerFingerprint : Fingerprint(
     returnType = "Lcom/jwkj/t_saas/bean/http/SystemMessage\$Data\$Banner;",
     parameters = emptyList()
 )
+
+// Group 3: Fast start & background telemetry (GwAdSdk, Bugly, Firebase Analytics)
+
+object GwAdSdkInitFingerprint : Fingerprint(
+    definingClass = "Lcom/gwell/GWAdSDK/GwAdSdk;",
+    name = "init",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "V",
+    parameters = listOf("Landroid/content/Context;", "Lcom/gwell/GWAdSDK/GwAdConfig;")
+)
+
+object BuglyInitCrashReportFingerprint : Fingerprint(
+    definingClass = "Lcom/tencent/bugly/crashreport/CrashReport;",
+    name = "initCrashReport",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "V",
+    parameters = listOf(
+        "Landroid/content/Context;",
+        "Ljava/lang/String;",
+        "Z",
+        "Lcom/tencent/bugly/crashreport/CrashReport\$UserStrategy;"
+    )
+)
+
+object FirebaseLogEventFingerprint : Fingerprint(
+    definingClass = "Lcom/google/firebase/analytics/FirebaseAnalytics;",
+    name = "logEvent",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "V",
+    parameters = listOf("Ljava/lang/String;", "Landroid/os/Bundle;")
+)

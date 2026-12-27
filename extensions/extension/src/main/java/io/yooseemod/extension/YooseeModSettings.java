@@ -34,6 +34,8 @@ public final class YooseeModSettings {
     public static final String KEY_HIDE_FREE_AD_BTN = "hide_free_ad_btn";
     public static final String KEY_BLOCK_AD_TRACKING = "block_ad_tracking";
     public static final String KEY_BLOCK_SENSORS_TRACKING = "block_sensors_tracking";
+    public static final String KEY_FAST_START = "fast_start";
+    public static final String KEY_BLOCK_BG_TRACKING = "block_bg_tracking";
 
     // GwellAdType.INTEGRAL_INCENTIVE_AD_TYPE.value == 6
     private static final int AD_TYPE_REWARDED = 6;
@@ -97,6 +99,22 @@ public final class YooseeModSettings {
 
     public static boolean isBlockSensorsTracking() {
         return getBool(KEY_BLOCK_SENSORS_TRACKING, true);
+    }
+
+    public static boolean isFastStart() {
+        return getBool(KEY_FAST_START, true);
+    }
+
+    public static boolean isBlockBgTracking() {
+        return getBool(KEY_BLOCK_BG_TRACKING, true);
+    }
+
+    /**
+     * Returns true when both ad blocking and fast startup are enabled,
+     * allowing GwAdSdk.init() to be skipped safely (zero third-party ad SDK startup).
+     */
+    public static boolean shouldSkipAdSdkInit() {
+        return isBlockAds() && isFastStart();
     }
 
     /**
@@ -248,7 +266,9 @@ public final class YooseeModSettings {
                 KEY_HIDE_H5_MALL,
                 KEY_HIDE_FREE_AD_BTN,
                 KEY_BLOCK_AD_TRACKING,
-                KEY_BLOCK_SENSORS_TRACKING
+                KEY_BLOCK_SENSORS_TRACKING,
+                KEY_FAST_START,
+                KEY_BLOCK_BG_TRACKING
         };
 
         final String[] labels = new String[]{
@@ -259,7 +279,9 @@ public final class YooseeModSettings {
                 "Ẩn tab H5 / Mall",
                 "Ẩn nút \"Bỏ quảng cáo\" (FreeAdButton)",
                 "Chặn gửi thống kê quảng cáo",
-                "Chặn tracking SensorsData"
+                "Chặn tracking SensorsData",
+                "Khởi động nhanh (bỏ nạp SDK quảng cáo)",
+                "Chặn tracking nền (Firebase & Bugly)"
         };
 
         final boolean[] checked = new boolean[]{
@@ -270,7 +292,9 @@ public final class YooseeModSettings {
                 prefs.getBoolean(KEY_HIDE_H5_MALL, true),
                 prefs.getBoolean(KEY_HIDE_FREE_AD_BTN, true),
                 prefs.getBoolean(KEY_BLOCK_AD_TRACKING, true),
-                prefs.getBoolean(KEY_BLOCK_SENSORS_TRACKING, true)
+                prefs.getBoolean(KEY_BLOCK_SENSORS_TRACKING, true),
+                prefs.getBoolean(KEY_FAST_START, true),
+                prefs.getBoolean(KEY_BLOCK_BG_TRACKING, true)
         };
 
         AlertDialog.Builder builder = new AlertDialog.Builder(context);

@@ -8,7 +8,7 @@ import io.yooseemod.patches.shared.Constants.EXTENSION_CLASS
 @Suppress("unused")
 val blockTrackingPatch = patch(
     name = "Block Yoosee Ad & Sensors Tracking",
-    description = "Disables ad impression uploads (GwAdManager.uploadAdData) and SensorsData event tracking. Controlled from in-app Mod Settings.",
+    description = "Disables ad impression uploads, SensorsData tracking, Firebase Analytics events, and Bugly crash reporting. Controlled from in-app Mod Settings.",
     default = true
 ) {
     compatibleWith(COMPATIBILITY_YOOSEE)
@@ -41,5 +41,20 @@ val blockTrackingPatch = patch(
                 nop
             """
         )
+
+        val bgTrackingSmali = """
+            invoke-static {}, $EXTENSION_CLASS->isBlockBgTracking()Z
+            move-result v0
+            if-eqz v0, :skip_morphe_bg_tracking
+            return-void
+            :skip_morphe_bg_tracking
+            nop
+        """.trimIndent()
+
+        // 3. Stop Bugly crash reporting initialization.
+        BuglyInitCrashReportFingerprint.method.addInstructions(0, bgTrackingSmali)
+
+        // 4. Drop Firebase Analytics events.
+        FirebaseLogEventFingerprint.method.addInstructions(0, bgTrackingSmali)
     }
 }
