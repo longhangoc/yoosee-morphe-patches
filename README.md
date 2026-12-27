@@ -39,6 +39,26 @@ Remove both third-party ad networks (AdMob, AppLovin, Pangle, TopOn, Bigo) and Y
   - <strong>Fullscreen popups:</strong> AI upsell, community, and gift promotion dialogs (<code>getMainNotice</code>, <code>getPushMainNotice</code>).
 </details>
 
+### UI Cleanup &amp; Camera Experience
+
+<details>
+  <summary><code>Clean Yoosee UI</code></summary>
+
+  Declutters the main screens while keeping core camera controls intact:
+
+  - Hides expired/inactive Cloud &amp; 4G badges (<code>Đã hết hạn</code> / <code>Chưa kích hoạt</code>) on every camera card via <code>DeviceFunctionView</code>.
+  - Collapses promotional cards on the <em>My</em> tab (<code>Dịch vụ quyền lợi</code>, <code>Đơn hàng của tôi</code>, SVIP, and Coins).
+  - Optional toggle to hide the top-right CSKH / AI support icon.
+</details>
+
+<details>
+  <summary><code>Yoosee Camera &amp; Player Enhancements</code></summary>
+
+  - <strong>Remove Yoosee watermark:</strong> returns an empty watermark filter in <code>WaterMarkConfig</code> so camera snapshots and recordings stay clean.
+  - <strong>Keep screen awake:</strong> applies <code>FLAG_KEEP_SCREEN_ON</code> automatically on live monitor and playback screens.
+  - <strong>Allow screenshots everywhere:</strong> clears <code>FLAG_SECURE</code> across activities via <code>ActivityLifecycleCallbacks</code>.
+</details>
+
 ### Privacy &amp; Performance
 
 Reduce startup delay, RAM usage, battery drain, and unnecessary analytics uploads.
@@ -53,6 +73,12 @@ Reduce startup delay, RAM usage, battery drain, and unnecessary analytics upload
   <summary><code>Yoosee Fast Start</code></summary>
 
   Skips <code>GwAdSdk.init(Context, GwAdConfig)</code> when both ad blocking and fast startup are enabled. Third-party ad SDKs are never initialized on launch, allowing Splash to exit immediately while lowering startup latency, memory usage, and background battery drain.
+</details>
+
+<details>
+  <summary><code>Disable Yoosee App Updates</code></summary>
+
+  Blocks in-app update checks and update dialogs in <code>AppUpdateApiImpl</code> (<code>checkAppUpdate</code>, <code>appUpdateWithAppUpdateDialog</code>, <code>shouldCheckNeedUpdate</code>) so updates do not overwrite the patched APK.
 </details>
 
 ### Settings &amp; Customization
