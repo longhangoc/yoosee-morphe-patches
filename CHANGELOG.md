@@ -1,3 +1,11 @@
+## [1.1.0](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.0.0...v1.1.0) (2026-12-27)
+
+### ✨ New Features
+
+* **camera:** remove Yoosee logo watermark, keep screen awake on live/playback, and unlock FLAG_SECURE screenshots ([5054ec7](https://github.com/longhangoc/yoosee-morphe-patches/commit/5054ec732ef3f5affba9c168d6806f28b5ee614d))
+* **system:** disable in-app update checks and dialogs so patched app is not overwritten ([70faa63](https://github.com/longhangoc/yoosee-morphe-patches/commit/70faa63ea6c63f445494663f1cc4e90b2c6229ce))
+* **ui:** hide expired/inactive Cloud & 4G badges and clean up My tab cards (Equity Services, Orders, SVIP, Coins, Support icon) ([6984674](https://github.com/longhangoc/yoosee-morphe-patches/commit/6984674b805af7e576c21e3552d1a99332141c78))
+
 ## 1.0.0 (2026-12-27)
 
 ### ✨ New Features
