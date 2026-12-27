@@ -1,3 +1,10 @@
+## [1.2.0](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.1.0...v1.2.0) (2026-12-27)
+
+### ✨ New Features
+
+* **gms:** prompt user to download Morphe MicroG-RE when tapping Google Sign-In without MicroG installed ([716cb69](https://github.com/longhangoc/yoosee-morphe-patches/commit/716cb690355e2d6f91ff9fa007c493c62d7cac71))
+* **ui:** match Mod Settings row to native Yoosee Settings style and display current mod version (v1.2.0) ([bc2dab8](https://github.com/longhangoc/yoosee-morphe-patches/commit/bc2dab856324585705f1195faf32fda46cd75648))
+
 ## [1.1.0](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.0.0...v1.1.0) (2026-12-27)
 
 ### ✨ New Features
