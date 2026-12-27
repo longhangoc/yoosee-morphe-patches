@@ -37,8 +37,10 @@ import java.lang.reflect.Field;
 public final class YooseeModSettings {
     private static final String PREFS_NAME = "morphe_yoosee_mod";
     private static final String ROW_TAG = "morphe_yoosee_mod_row";
+    private static final String MOD_VERSION = "1.2.0";
     private static final String MICROG_PACKAGE = "app.morphe.android.gms";
     private static final String MICROG_SETTINGS_ACTIVITY = "org.microg.gms.ui.SettingsActivity";
+    private static final String MICROG_DOWNLOAD_URL = "https://github.com/MorpheApp/MicroG-RE/releases/latest";
 
     // Ads & Promotions
     public static final String KEY_BLOCK_ADS = "block_ads";
@@ -160,6 +162,135 @@ public final class YooseeModSettings {
     public static int checkMicroGAvailable(Context context) {
         init(context);
         return isMicroGInstalled(context) ? 0 : 1;
+    }
+
+    /**
+     * Called at the start of Yoosee's Google Sign-In flow.
+     * Returns true if Morphe MicroG-RE is installed; otherwise shows a dialog prompting
+     * the user to download MicroG-RE and returns false to cancel the sign-in attempt.
+     */
+    public static boolean ensureMicroGOrPrompt(Context context) {
+        init(context);
+        if (isMicroGInstalled(context)) {
+            return true;
+        }
+        showMicroGRequiredDialog(context);
+        return false;
+    }
+
+    public static void showMicroGRequiredDialog(final Context context) {
+        if (context == null) {
+            return;
+        }
+        if (context instanceof Activity) {
+            Activity activity = (Activity) context;
+            if (activity.isFinishing() || activity.isDestroyed()) {
+                return;
+            }
+        }
+
+        final Dialog dialog = new Dialog(context);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(true);
+
+        LinearLayout root = new LinearLayout(context);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackground(roundedRect(COLOR_CARD, COLOR_BORDER, dp(context, 1), dp(context, 20)));
+        root.setPadding(dp(context, 20), dp(context, 20), dp(context, 20), dp(context, 16));
+
+        TextView badge = new TextView(context);
+        badge.setText("MicroG-RE");
+        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        badge.setTypeface(Typeface.DEFAULT_BOLD);
+        badge.setTextColor(COLOR_WARN_FG);
+        badge.setBackground(roundedRect(COLOR_WARN_BG, Color.TRANSPARENT, 0, dp(context, 12)));
+        badge.setPadding(dp(context, 10), dp(context, 4), dp(context, 10), dp(context, 4));
+        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        badgeLp.bottomMargin = dp(context, 10);
+        badge.setLayoutParams(badgeLp);
+
+        TextView title = new TextView(context);
+        title.setText("Cần cài Morphe MicroG-RE");
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTextColor(COLOR_TEXT_PRIMARY);
+
+        TextView message = new TextView(context);
+        message.setText("Để đăng nhập Google trên Yoosee Mod, bạn cần cài đặt Morphe MicroG-RE (app.morphe.android.gms) và thêm tài khoản Google vào đó trước.\n\nHoặc bạn có thể đăng nhập trực tiếp bằng Email / Số điện thoại và Mật khẩu.");
+        message.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        message.setTextColor(COLOR_TEXT_SECONDARY);
+        message.setLineSpacing(dp(context, 3), 1.0f);
+        message.setPadding(0, dp(context, 8), 0, dp(context, 18));
+
+        LinearLayout btnRow = new LinearLayout(context);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        btnRow.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView closeBtn = new TextView(context);
+        closeBtn.setText("Đóng");
+        closeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        closeBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        closeBtn.setTextColor(COLOR_TEXT_SECONDARY);
+        closeBtn.setGravity(Gravity.CENTER);
+        closeBtn.setBackground(roundedRect(COLOR_SURFACE, COLOR_BORDER, dp(context, 1), dp(context, 12)));
+        closeBtn.setPadding(dp(context, 14), dp(context, 11), dp(context, 14), dp(context, 11));
+        LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
+        closeLp.rightMargin = dp(context, 8);
+        closeBtn.setLayoutParams(closeLp);
+        closeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+
+        TextView downloadBtn = new TextView(context);
+        downloadBtn.setText("Tải MicroG-RE");
+        downloadBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        downloadBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        downloadBtn.setTextColor(Color.WHITE);
+        downloadBtn.setGravity(Gravity.CENTER);
+        downloadBtn.setBackground(gradientRect(COLOR_PRIMARY, COLOR_PRIMARY_LIGHT, dp(context, 12)));
+        downloadBtn.setPadding(dp(context, 14), dp(context, 11), dp(context, 14), dp(context, 11));
+        downloadBtn.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.4f));
+        downloadBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                openMicroGDownload(context);
+            }
+        });
+
+        btnRow.addView(closeBtn);
+        btnRow.addView(downloadBtn);
+
+        root.addView(badge);
+        root.addView(title);
+        root.addView(message);
+        root.addView(btnRow);
+
+        dialog.setContentView(root);
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            DisplayMetrics dm = context.getResources().getDisplayMetrics();
+            int width = Math.min((int) (dm.widthPixels * 0.88f), dp(context, 380));
+            window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        dialog.show();
+    }
+
+    private static void openMicroGDownload(Context context) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(MICROG_DOWNLOAD_URL));
+            if (!(context instanceof Activity)) {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            }
+            context.startActivity(intent);
+        } catch (Throwable t) {
+            Toast.makeText(context, "Mở link tải: " + MICROG_DOWNLOAD_URL, Toast.LENGTH_LONG).show();
+        }
     }
 
     public static boolean isMicroGInstalled(Context context) {
@@ -403,65 +534,78 @@ public final class YooseeModSettings {
     }
 
     private static LinearLayout buildSettingsEntryCard(Context context) {
-        LinearLayout card = new LinearLayout(context);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setBackground(roundedRect(COLOR_CARD, COLOR_BORDER, dp(context, 1), dp(context, 14)));
-        card.setElevation(dp(context, 2));
-
-        int padH = dp(context, 14);
-        int padV = dp(context, 13);
-        card.setPadding(padH, padV, padH, padV);
-
-        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
+        LinearLayout wrapper = new LinearLayout(context);
+        wrapper.setOrientation(LinearLayout.VERTICAL);
+        wrapper.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        int marginH = dp(context, 12);
-        int marginV = dp(context, 8);
-        cardParams.setMargins(marginH, marginV, marginH, marginV);
-        card.setLayoutParams(cardParams);
+        ));
 
-        TextView badge = new TextView(context);
-        badge.setText("M");
-        badge.setTextColor(Color.WHITE);
-        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        badge.setTypeface(Typeface.DEFAULT_BOLD);
-        badge.setGravity(Gravity.CENTER);
-        badge.setBackground(gradientRect(COLOR_PRIMARY, COLOR_PRIMARY_LIGHT, dp(context, 10)));
-        LinearLayout.LayoutParams badgeParams = new LinearLayout.LayoutParams(dp(context, 36), dp(context, 36));
-        badgeParams.rightMargin = dp(context, 12);
-        badge.setLayoutParams(badgeParams);
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackgroundColor(Color.TRANSPARENT);
+        row.setMinimumHeight(dp(context, 54));
+        row.setPadding(dp(context, 16), dp(context, 14), dp(context, 16), dp(context, 14));
+        row.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
 
-        LinearLayout textCol = new LinearLayout(context);
-        textCol.setOrientation(LinearLayout.VERTICAL);
-        textCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
+        // Minimalist outline circle icon matching Yoosee's native (?) and (!) icons
+        GradientDrawable iconBg = new GradientDrawable();
+        iconBg.setShape(GradientDrawable.OVAL);
+        iconBg.setColor(Color.TRANSPARENT);
+        iconBg.setStroke(Math.max(2, dp(context, 1)), Color.parseColor("#222222"));
 
+        TextView icon = new TextView(context);
+        icon.setText("M");
+        icon.setTextColor(Color.parseColor("#222222"));
+        icon.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        icon.setTypeface(Typeface.DEFAULT_BOLD);
+        icon.setGravity(Gravity.CENTER);
+        icon.setBackground(iconBg);
+        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(context, 22), dp(context, 22));
+        iconParams.rightMargin = dp(context, 14);
+        icon.setLayoutParams(iconParams);
+
+        // Native regular title text
         TextView title = new TextView(context);
         title.setText("Cài đặt Yoosee Mod");
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        title.setTextColor(COLOR_TEXT_PRIMARY);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTextColor(Color.parseColor("#222222"));
+        title.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
 
-        TextView subtitle = new TextView(context);
-        subtitle.setText("Quảng cáo, giao diện, camera, MicroG & bảo mật");
-        subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        subtitle.setTextColor(COLOR_TEXT_SECONDARY);
-        subtitle.setPadding(0, dp(context, 2), 0, 0);
+        // Subtle mod version tag on the right
+        TextView versionLabel = new TextView(context);
+        versionLabel.setText("v" + MOD_VERSION);
+        versionLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        versionLabel.setTextColor(Color.parseColor("#99A1B0"));
+        versionLabel.setPadding(dp(context, 8), 0, dp(context, 6), 0);
 
-        textCol.addView(title);
-        textCol.addView(subtitle);
-
+        // Native gray chevron
         TextView chevron = new TextView(context);
         chevron.setText("›");
-        chevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        chevron.setTextColor(COLOR_PRIMARY);
-        chevron.setPadding(dp(context, 8), 0, dp(context, 2), 0);
+        chevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        chevron.setTextColor(Color.parseColor("#C0C4CC"));
 
-        card.addView(badge);
-        card.addView(textCol);
-        card.addView(chevron);
-        return card;
+        row.addView(icon);
+        row.addView(title);
+        row.addView(versionLabel);
+        row.addView(chevron);
+
+        // Subtle hairline divider matching sibling rows
+        View divider = new View(context);
+        divider.setBackgroundColor(Color.parseColor("#F0F2F5"));
+        LinearLayout.LayoutParams divParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(context, 1) / 2));
+        divParams.leftMargin = dp(context, 16);
+        divParams.rightMargin = dp(context, 16);
+        divider.setLayoutParams(divParams);
+
+        wrapper.addView(row);
+        wrapper.addView(divider);
+        return wrapper;
     }
 
     public static void showSettingsDialog(final Context context) {
@@ -509,7 +653,7 @@ public final class YooseeModSettings {
         headerTitle.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
 
         TextView versionChip = new TextView(context);
-        versionChip.setText("Morphe");
+        versionChip.setText("Morphe • v" + MOD_VERSION);
         versionChip.setTextColor(Color.WHITE);
         versionChip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         versionChip.setTypeface(Typeface.DEFAULT_BOLD);
@@ -529,7 +673,7 @@ public final class YooseeModSettings {
         TextView microgPill = new TextView(context);
         microgPill.setText(microgOk
                 ? "● MicroG-RE: Đã sẵn sàng  (Mở cài đặt ▸)"
-                : "● Chưa cài Morphe MicroG-RE");
+                : "● Chưa cài MicroG-RE  (Nhấn để tải ▸)");
         microgPill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         microgPill.setTypeface(Typeface.DEFAULT_BOLD);
         microgPill.setTextColor(microgOk ? COLOR_SUCCESS_FG : COLOR_WARN_FG);
@@ -853,6 +997,10 @@ public final class YooseeModSettings {
     }
 
     private static void openMicroGSettings(Context context) {
+        if (!isMicroGInstalled(context)) {
+            showMicroGRequiredDialog(context);
+            return;
+        }
         try {
             Intent intent = new Intent();
             intent.setComponent(new ComponentName(MICROG_PACKAGE, MICROG_SETTINGS_ACTIVITY));
@@ -861,7 +1009,7 @@ public final class YooseeModSettings {
             }
             context.startActivity(intent);
         } catch (Throwable t) {
-            Toast.makeText(context, "Chưa cài Morphe MicroG-RE (" + MICROG_PACKAGE + ")", Toast.LENGTH_SHORT).show();
+            showMicroGRequiredDialog(context);
         }
     }
 
