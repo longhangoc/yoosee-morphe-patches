@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T10:31:28",
-  "description": "## [1.1.0](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.0.0...v1.1.0) (2026-12-27)\n\n### ✨ New Features\n\n* **camera:** remove Yoosee logo watermark, keep screen awake on live/playback, and unlock FLAG_SECURE screenshots ([5054ec7](https://github.com/longhangoc/yoosee-morphe-patches/commit/5054ec732ef3f5affba9c168d6806f28b5ee614d))\n* **system:** disable in-app update checks and dialogs so patched app is not overwritten ([70faa63](https://github.com/longhangoc/yoosee-morphe-patches/commit/70faa63ea6c63f445494663f1cc4e90b2c6229ce))\n* **ui:** hide expired/inactive Cloud & 4G badges and clean up My tab cards (Equity Services, Orders, SVIP, Coins, Support icon) ([6984674](https://github.com/longhangoc/yoosee-morphe-patches/commit/6984674b805af7e576c21e3552d1a99332141c78))",
-  "download_url": "https://github.com/longhangoc/yoosee-morphe-patches/releases/download/v1.1.0/patches-1.1.0.mpp",
+  "created_at": "2026-12-27T10:44:52",
+  "description": "## [1.2.0](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.1.0...v1.2.0) (2026-12-27)\n\n### ✨ New Features\n\n* **gms:** prompt user to download Morphe MicroG-RE when tapping Google Sign-In without MicroG installed ([716cb69](https://github.com/longhangoc/yoosee-morphe-patches/commit/716cb690355e2d6f91ff9fa007c493c62d7cac71))\n* **ui:** match Mod Settings row to native Yoosee Settings style and display current mod version (v1.2.0) ([bc2dab8](https://github.com/longhangoc/yoosee-morphe-patches/commit/bc2dab856324585705f1195faf32fda46cd75648))",
+  "download_url": "https://github.com/longhangoc/yoosee-morphe-patches/releases/download/v1.2.0/patches-1.2.0.mpp",
   "signature_download_url": "",
-  "version": "1.1.0"
+  "version": "1.2.0"
 }
