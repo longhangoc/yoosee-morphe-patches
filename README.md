@@ -1,7 +1,7 @@
 <h1 align="center">Yoosee Morphe Patches</h1>
 
 <p align="center">
-  Morphe patches for Yoosee (<code>com.yoosee</code>) with ad blocking, promo cleanup, privacy hardening, fast startup, and an in-app Mod Settings menu.
+  Morphe patches for Yoosee (<code>com.yoosee</code>) with ad &amp; promo blocking, UI cleanup, camera enhancements, privacy hardening, fast startup, Morphe MicroG-RE support, and a bilingual in-app Mod Settings menu.
 </p>
 
 <p align="center">
@@ -13,7 +13,9 @@
 
 ## Overview
 
-Yoosee Morphe Patches is a public Morphe source that removes third-party ads, first-party promotional banners and popups, background telemetry, and startup ad SDK overhead from Yoosee. Every feature can be toggled individually from the built-in **Cài đặt Yoosee Mod** dialog inside the app's Settings screen.
+Yoosee Morphe Patches is a public Morphe source for Yoosee (<code>com.yoosee</code> <code>6.48.1</code>). It removes third-party ads, first-party promotional banners and popups, expired Cloud/4G badges, camera watermarks, background telemetry, and startup ad SDK overhead — while adding **Morphe MicroG-RE** support for Google Sign-In.
+
+Every feature can be toggled individually from the built-in **Yoosee Mod Settings** (`Cài đặt Yoosee Mod`) dialog inside the app's *Me* / Settings screen, styled to match Yoosee's native UI and automatically localized in **Vietnamese &amp; English**.
 
 ## Included Patches
 
@@ -34,7 +36,7 @@ Remove both third-party ad networks (AdMob, AppLovin, Pangle, TopOn, Bigo) and Y
 
   Clears first-party promotional content served by <code>NoticeMgrApiImpl</code> (<code>SystemMessage</code>) without affecting camera alarm notifications:
 
-  - <strong>List banners:</strong> home device list (top &amp; bottom), <em>My</em> page carousel, event page, and monitor event/float banners.
+  - <strong>List banners:</strong> home device list (top &amp; bottom), <em>Me</em> page carousel, event page, and monitor event/float banners.
   - <strong>Single &amp; floating promos:</strong> corner floating promo icons (e.g., annual plan badges) and main head banners.
   - <strong>Fullscreen popups:</strong> AI upsell, community, and gift promotion dialogs (<code>getMainNotice</code>, <code>getPushMainNotice</code>).
 </details>
@@ -46,9 +48,9 @@ Remove both third-party ad networks (AdMob, AppLovin, Pangle, TopOn, Bigo) and Y
 
   Declutters the main screens while keeping core camera controls intact:
 
-  - Hides expired/inactive Cloud &amp; 4G badges (<code>Đã hết hạn</code> / <code>Chưa kích hoạt</code>) on every camera card via <code>DeviceFunctionView</code>.
-  - Collapses promotional cards on the <em>My</em> tab (<code>Dịch vụ quyền lợi</code>, <code>Đơn hàng của tôi</code>, SVIP, and Coins).
-  - Optional toggle to hide the top-right CSKH / AI support icon.
+  - Hides expired/inactive Cloud &amp; 4G badges (<code>Expired</code> / <code>Inactive</code>) on every camera card via <code>DeviceFunctionView</code>.
+  - Collapses promotional cards on the <em>Me</em> tab (Equity Services, My Orders, SVIP, and Coins).
+  - Optional toggle (off by default) to hide the top-right support / AI assistant headset icon.
 </details>
 
 <details>
@@ -81,27 +83,38 @@ Reduce startup delay, RAM usage, battery drain, and unnecessary analytics upload
   Blocks in-app update checks and update dialogs in <code>AppUpdateApiImpl</code> (<code>checkAppUpdate</code>, <code>appUpdateWithAppUpdateDialog</code>, <code>shouldCheckNeedUpdate</code>) so updates do not overwrite the patched APK.
 </details>
 
-### Settings &amp; Customization
+### Settings &amp; Google Services
 
 <details>
   <summary><code>Yoosee Mod Settings</code></summary>
 
-  Required base patch that initializes <code>SharedPreferences("morphe_yoosee_mod")</code> in <code>YooseeApplication.onCreate()</code> and adds a <strong>Cài đặt Yoosee Mod</strong> entry right above <em>About</em> in <code>SettingFrag</code> (with a fallback long-press shortcut on the Settings gear icon).
+  Required base patch that initializes <code>SharedPreferences("morphe_yoosee_mod")</code> in <code>YooseeApplication.onCreate()</code> and adds a native-styled <strong>Yoosee Mod Settings</strong> row (with current mod version <code>v1.3.0</code>) right above <em>About</em> in <code>SettingFrag</code> (plus a fallback long-press shortcut on the Settings gear icon).
 
-  Available toggles inside the dialog:
+  All <strong>17 toggles</strong> inside the dialog (saved instantly on switch):
 
-  - <strong>Block ads (Splash &amp; Banner)</strong> — default: <code>ON</code>
-  - <strong>Block rewarded ads</strong> — default: <code>OFF</code>
-  - <strong>Hide promo banners &amp; floating icons</strong> — default: <code>ON</code>
-  - <strong>Block promo popups (AI, Community, Gifts)</strong> — default: <code>ON</code>
-  - <strong>Hide H5 / Mall tab</strong> — default: <code>ON</code>
-  - <strong>Hide "Remove Ads" button (<code>FreeAdButton</code>)</strong> — default: <code>ON</code>
-  - <strong>Block ad telemetry uploads</strong> — default: <code>ON</code>
-  - <strong>Block SensorsData tracking</strong> — default: <code>ON</code>
-  - <strong>Fast start (skip ad SDK init)</strong> — default: <code>ON</code>
-  - <strong>Block background tracking (Firebase &amp; Bugly)</strong> — default: <code>ON</code>
+  - <strong>Ads &amp; Promotions</strong>
+    - Block ads (Splash &amp; Banner) — default: <code>ON</code>
+    - Hide promo banners &amp; floating icons — default: <code>ON</code>
+    - Block fullscreen promo popups — default: <code>ON</code>
+    - Hide H5 / Mall tab — default: <code>ON</code>
+    - Hide "Remove Ads" button (<code>FreeAdButton</code>) — default: <code>ON</code>
+    - Block rewarded video ads — default: <code>OFF</code>
+  - <strong>UI Cleanup</strong>
+    - Hide "Expired" / "Inactive" badges — default: <code>ON</code>
+    - Declutter Me tab (Equity Services, Orders, SVIP, Coins) — default: <code>ON</code>
+    - Hide support headset icon — default: <code>OFF</code>
+  - <strong>Camera &amp; Player</strong>
+    - Remove Yoosee watermark — default: <code>ON</code>
+    - Keep screen awake while viewing — default: <code>ON</code>
+  - <strong>Privacy &amp; System</strong>
+    - Fast start (skip ad SDK init) — default: <code>ON</code>
+    - Disable in-app updates — default: <code>ON</code>
+    - Allow screenshots everywhere (clear <code>FLAG_SECURE</code>) — default: <code>ON</code>
+    - Block ad telemetry uploads — default: <code>ON</code>
+    - Block SensorsData tracking — default: <code>ON</code>
+    - Block background tracking (Firebase &amp; Bugly) — default: <code>ON</code>
 
-  Also includes automatic <strong>Vietnamese &amp; English</strong> localization following the app language, a MicroG-RE status badge, quick shortcuts to <strong>MicroG Settings</strong>, Yoosee's internal <code>ComposeDebugActivity</code>, a <strong>Reset defaults</strong> button, and a one-tap <strong>Restart app</strong> action.
+  Also includes automatic <strong>Vietnamese &amp; English</strong> localization following the app locale, a <strong>MicroG-RE status badge</strong> (tap to open MicroG Settings or download), quick tool buttons for <strong>MicroG</strong>, Yoosee's internal <code>ComposeDebugActivity</code> (<strong>Debug</strong>), and <strong>Reset</strong>, plus a one-tap <strong>Restart app</strong> button in the footer.
 </details>
 
 <details>
@@ -111,15 +124,16 @@ Reduce startup delay, RAM usage, battery drain, and unnecessary analytics upload
 
   - Routes Android 14+ (API 34+) AndroidX <code>CredentialManager</code> from the OS framework provider to <code>CredentialProviderPlayServicesImpl</code> so <code>GetSignInWithGoogleOption</code> binds to MicroG-RE's <code>IdentitySignInService</code>.
   - Bypasses <code>GoogleSignatureVerifier</code> and checks MicroG-RE availability in <code>GooglePlayServicesUtilLight</code>.
+  - Hooks both Google Sign-In entry points (<code>com.jwkj.account.compose.thirdlogin.GoogleLoginStrategy</code> and <code>com.jwkj.impl_third.strategy.GoogleLoginStrategy</code>) to show a localized prompt with a direct link to download <a href="https://github.com/MorpheApp/MicroG-RE/releases/latest">Morphe MicroG-RE</a> if it is not installed.
   - Configurable <strong>Package name</strong> option (default: <code>app.morphe.com.yoosee</code> to install alongside the official app).
   - Rewrites GMS/C2DM permissions, actions, authorities, and <code>content://</code> URIs to the <code>app.morphe</code> vendor prefix.
 </details>
 
 ## Supported Version
 
-| App | Package | Target Version |
-| --- | --- | --- |
-| Yoosee | <code>com.yoosee</code> | <code>6.48.1</code> |
+| App | Package | Target Version | Latest Mod Version |
+| --- | --- | --- | --- |
+| Yoosee | <code>com.yoosee</code> | <code>6.48.1</code> | <code>v1.3.0</code> |
 
 ## Install
 
@@ -132,8 +146,9 @@ You can also download the latest prebuilt `.mpp` bundle directly from the [Relea
 
 ## Notes
 
-- Install **Morphe MicroG-RE** (`app.morphe.android.gms`) and add your Google account there to use Google Sign-In in the patched Yoosee app.
-- Toggles in **Cài đặt Yoosee Mod** save instantly; tap **Khởi động lại app** in the dialog footer to apply changes immediately.
+- To use Google Sign-In in the patched app, install [Morphe MicroG-RE](https://github.com/MorpheApp/MicroG-RE/releases/latest) (`app.morphe.android.gms`) and sign in to your Google account there first. If it is missing, tapping Google Sign-In will display a prompt to download it.
+- The **Yoosee Mod Settings** (`Cài đặt Yoosee Mod`) menu automatically switches between **Vietnamese** and **English** based on the app's language setting.
+- Toggles save instantly; tap **Restart app** (`Khởi động lại app`) in the dialog footer to apply changes immediately.
 - Server-verified paid features (Cloud Storage, AI subscriptions, Play Billing) cannot be unlocked client-side.
 
 ## Build
