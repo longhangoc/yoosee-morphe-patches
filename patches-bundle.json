@@ -1,7 +1,7 @@
 {
-  "created_at": "",
-  "description": "",
-  "download_url": "",
+  "created_at": "2026-12-27T08:47:22",
+  "description": "## 1.0.0-dev.1 (2026-12-27)\n\n### ✨ New Features\n\n* add Yoosee 6.48.1 Morphe patches with in-app mod settings ([5e07fc8](https://github.com/longhangoc/yoosee-morphe-patches/commit/5e07fc86e6bc124b935a88f1e973a56a4ea81baa))",
+  "download_url": "https://github.com/longhangoc/yoosee-morphe-patches/releases/download/v1.0.0-dev.1/patches-1.0.0-dev.1.mpp",
   "signature_download_url": "",
-  "version": ""
+  "version": "1.0.0-dev.1"
 }
