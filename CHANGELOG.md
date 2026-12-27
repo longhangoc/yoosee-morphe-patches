@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.2.0...v1.3.0) (2026-12-27)
+
+### ✨ New Features
+
+* **i18n:** follow app locale with Vietnamese and English translations for Mod Settings and MicroG prompt (v1.3.0) ([96a2a82](https://github.com/longhangoc/yoosee-morphe-patches/commit/96a2a822759f2b4a778b609e574f40b8ebcb2520))
+
 ## [1.2.0](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.1.0...v1.2.0) (2026-12-27)
 
 ### ✨ New Features
