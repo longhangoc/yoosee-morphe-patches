@@ -29,6 +29,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.lang.reflect.Field;
+import java.util.Locale;
 
 /**
  * Runtime settings store, Activity lifecycle window-flag hooks, MicroG-RE helper,
@@ -37,7 +38,7 @@ import java.lang.reflect.Field;
 public final class YooseeModSettings {
     private static final String PREFS_NAME = "morphe_yoosee_mod";
     private static final String ROW_TAG = "morphe_yoosee_mod_row";
-    private static final String MOD_VERSION = "1.2.0";
+    private static final String MOD_VERSION = "1.3.0";
     private static final String MICROG_PACKAGE = "app.morphe.android.gms";
     private static final String MICROG_SETTINGS_ACTIVITY = "org.microg.gms.ui.SettingsActivity";
     private static final String MICROG_DOWNLOAD_URL = "https://github.com/MorpheApp/MicroG-RE/releases/latest";
@@ -178,6 +179,27 @@ public final class YooseeModSettings {
         return false;
     }
 
+    private static boolean isVietnamese(Context context) {
+        Locale locale = null;
+        try {
+            if (context != null && context.getResources() != null && context.getResources().getConfiguration() != null) {
+                android.os.LocaleList locales = context.getResources().getConfiguration().getLocales();
+                if (locales != null && !locales.isEmpty()) {
+                    locale = locales.get(0);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        if (locale == null) {
+            locale = Locale.getDefault();
+        }
+        return locale != null && "vi".equalsIgnoreCase(locale.getLanguage());
+    }
+
+    private static String tr(Context context, String vi, String en) {
+        return isVietnamese(context) ? vi : en;
+    }
+
     public static void showMicroGRequiredDialog(final Context context) {
         if (context == null) {
             return;
@@ -211,13 +233,17 @@ public final class YooseeModSettings {
         badge.setLayoutParams(badgeLp);
 
         TextView title = new TextView(context);
-        title.setText("Cần cài Morphe MicroG-RE");
+        title.setText(tr(context,
+                "Cần cài Morphe MicroG-RE",
+                "Morphe MicroG-RE required"));
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setTextColor(COLOR_TEXT_PRIMARY);
 
         TextView message = new TextView(context);
-        message.setText("Để đăng nhập Google trên Yoosee Mod, bạn cần cài đặt Morphe MicroG-RE (app.morphe.android.gms) và thêm tài khoản Google vào đó trước.\n\nHoặc bạn có thể đăng nhập trực tiếp bằng Email / Số điện thoại và Mật khẩu.");
+        message.setText(tr(context,
+                "Để đăng nhập Google trên Yoosee Mod, bạn cần cài đặt Morphe MicroG-RE (app.morphe.android.gms) và thêm tài khoản Google vào đó trước.\n\nHoặc bạn có thể đăng nhập trực tiếp bằng Email / Số điện thoại và Mật khẩu.",
+                "To sign in with Google on Yoosee Mod, please install Morphe MicroG-RE (app.morphe.android.gms) and add your Google account first.\n\nAlternatively, you can sign in directly with Email / Phone and Password."));
         message.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         message.setTextColor(COLOR_TEXT_SECONDARY);
         message.setLineSpacing(dp(context, 3), 1.0f);
@@ -228,7 +254,7 @@ public final class YooseeModSettings {
         btnRow.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView closeBtn = new TextView(context);
-        closeBtn.setText("Đóng");
+        closeBtn.setText(tr(context, "Đóng", "Close"));
         closeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         closeBtn.setTypeface(Typeface.DEFAULT_BOLD);
         closeBtn.setTextColor(COLOR_TEXT_SECONDARY);
@@ -246,7 +272,7 @@ public final class YooseeModSettings {
         });
 
         TextView downloadBtn = new TextView(context);
-        downloadBtn.setText("Tải MicroG-RE");
+        downloadBtn.setText(tr(context, "Tải MicroG-RE", "Download MicroG-RE"));
         downloadBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         downloadBtn.setTypeface(Typeface.DEFAULT_BOLD);
         downloadBtn.setTextColor(Color.WHITE);
@@ -289,7 +315,7 @@ public final class YooseeModSettings {
             }
             context.startActivity(intent);
         } catch (Throwable t) {
-            Toast.makeText(context, "Mở link tải: " + MICROG_DOWNLOAD_URL, Toast.LENGTH_LONG).show();
+            Toast.makeText(context, tr(context, "Mở link tải: ", "Open download link: ") + MICROG_DOWNLOAD_URL, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -571,7 +597,7 @@ public final class YooseeModSettings {
 
         // Native regular title text
         TextView title = new TextView(context);
-        title.setText("Cài đặt Yoosee Mod");
+        title.setText(tr(context, "Cài đặt Yoosee Mod", "Yoosee Mod Settings"));
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         title.setTextColor(Color.parseColor("#222222"));
         title.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
@@ -664,7 +690,9 @@ public final class YooseeModSettings {
         headerTop.addView(versionChip);
 
         TextView headerSub = new TextView(context);
-        headerSub.setText("Lưu tự động khi gạt • Khởi động lại app để áp dụng đầy đủ");
+        headerSub.setText(tr(context,
+                "Lưu tự động khi gạt • Khởi động lại app để áp dụng đầy đủ",
+                "Changes save automatically • Restart app to apply all"));
         headerSub.setTextColor(Color.parseColor("#DCEBFF"));
         headerSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         headerSub.setPadding(0, dp(context, 4), 0, dp(context, 10));
@@ -672,8 +700,8 @@ public final class YooseeModSettings {
         boolean microgOk = isMicroGInstalled(context);
         TextView microgPill = new TextView(context);
         microgPill.setText(microgOk
-                ? "● MicroG-RE: Đã sẵn sàng  (Mở cài đặt ▸)"
-                : "● Chưa cài MicroG-RE  (Nhấn để tải ▸)");
+                ? tr(context, "● MicroG-RE: Đã sẵn sàng  (Mở cài đặt ▸)", "● MicroG-RE: Ready  (Open settings ▸)")
+                : tr(context, "● Chưa cài MicroG-RE  (Nhấn để tải ▸)", "● MicroG-RE not installed  (Tap to download ▸)"));
         microgPill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         microgPill.setTypeface(Typeface.DEFAULT_BOLD);
         microgPill.setTextColor(microgOk ? COLOR_SUCCESS_FG : COLOR_WARN_FG);
@@ -706,78 +734,78 @@ public final class YooseeModSettings {
         content.setPadding(dp(context, 14), dp(context, 12), dp(context, 14), dp(context, 12));
 
         // Section 1: Ads & Promotions
-        content.addView(buildSectionLabel(context, "QUẢNG CÁO & KHUYẾN MÃI"));
+        content.addView(buildSectionLabel(context, tr(context, "QUẢNG CÁO & KHUYẾN MÃI", "ADS & PROMOTIONS")));
         LinearLayout adsCard = buildGroupCard(context);
         addSwitchRow(context, adsCard, prefs, KEY_BLOCK_ADS, true,
-                "Chặn quảng cáo (Splash & Banner)",
-                "Tắt quảng cáo mở app và banner bên thứ 3", true);
+                tr(context, "Chặn quảng cáo (Splash & Banner)", "Block ads (Splash & Banner)"),
+                tr(context, "Tắt quảng cáo mở app và banner bên thứ 3", "Disable startup ads and third-party banners"), true);
         addSwitchRow(context, adsCard, prefs, KEY_HIDE_PROMO_BANNERS, true,
-                "Ẩn banner khuyến mãi & icon nổi",
-                "Ẩn banner mua gói và icon góc phải màn hình", true);
+                tr(context, "Ẩn banner khuyến mãi & icon nổi", "Hide promo banners & floating icons"),
+                tr(context, "Ẩn banner mua gói và icon góc phải màn hình", "Hide subscription banners and corner promo icons"), true);
         addSwitchRow(context, adsCard, prefs, KEY_HIDE_PROMO_POPUPS, true,
-                "Chặn popup quảng bá toàn màn hình",
-                "Tắt popup AI, Cộng đồng, Nhận quà thưởng", true);
+                tr(context, "Chặn popup quảng bá toàn màn hình", "Block fullscreen promo popups"),
+                tr(context, "Tắt popup AI, Cộng đồng, Nhận quà thưởng", "Disable AI upsell, community, and gift popups"), true);
         addSwitchRow(context, adsCard, prefs, KEY_HIDE_H5_MALL, true,
-                "Ẩn tab H5 / Mall",
-                "Ẩn mục cửa hàng khuyến mãi trong Của tôi", true);
+                tr(context, "Ẩn tab H5 / Mall", "Hide H5 / Mall tab"),
+                tr(context, "Ẩn mục cửa hàng khuyến mãi trong Của tôi", "Hide promotional store section in Me tab"), true);
         addSwitchRow(context, adsCard, prefs, KEY_HIDE_FREE_AD_BTN, true,
-                "Ẩn nút \"Bỏ quảng cáo\"",
-                "Ẩn nút mua gói bỏ quảng cáo (FreeAdButton)", true);
+                tr(context, "Ẩn nút \"Bỏ quảng cáo\"", "Hide \"Remove Ads\" button"),
+                tr(context, "Ẩn nút mua gói bỏ quảng cáo (FreeAdButton)", "Hide FreeAdButton shortcut"), true);
         addSwitchRow(context, adsCard, prefs, KEY_BLOCK_REWARD_ADS, false,
-                "Chặn video thưởng (Rewarded Ad)",
-                "Tắt mặc định để vẫn nhận điểm thưởng nếu cần", false);
+                tr(context, "Chặn video thưởng (Rewarded Ad)", "Block rewarded video ads"),
+                tr(context, "Tắt mặc định để vẫn nhận điểm thưởng nếu cần", "Off by default so optional rewards keep working"), false);
         content.addView(adsCard);
 
         // Section 2: UI Cleanup
-        content.addView(buildSectionLabel(context, "DỌN GIAO DIỆN"));
+        content.addView(buildSectionLabel(context, tr(context, "DỌN GIAO DIỆN", "UI CLEANUP")));
         LinearLayout uiCard = buildGroupCard(context);
         addSwitchRow(context, uiCard, prefs, KEY_HIDE_CLOUD_BADGES, true,
-                "Ẩn nhãn \"Đã hết hạn\" / \"Chưa kích hoạt\"",
-                "Bỏ nhãn đỏ dịch vụ đám mây / 4G trên từng thẻ camera", true);
+                tr(context, "Ẩn nhãn \"Đã hết hạn\" / \"Chưa kích hoạt\"", "Hide \"Expired\" / \"Inactive\" badges"),
+                tr(context, "Bỏ nhãn đỏ dịch vụ đám mây / 4G trên từng thẻ camera", "Remove red Cloud & 4G badges on camera cards"), true);
         addSwitchRow(context, uiCard, prefs, KEY_CLEAN_MY_PAGE, true,
-                "Dọn gọn tab Của tôi",
-                "Ẩn thẻ Dịch vụ quyền lợi, Đơn hàng, SVIP và Xu", true);
+                tr(context, "Dọn gọn tab Của tôi", "Declutter Me tab"),
+                tr(context, "Ẩn thẻ Dịch vụ quyền lợi, Đơn hàng, SVIP và Xu", "Hide Equity Services, Orders, SVIP, and Coins"), true);
         addSwitchRow(context, uiCard, prefs, KEY_HIDE_SUPPORT_ICON, false,
-                "Ẩn nút tai nghe hỗ trợ / CSKH",
-                "Ẩn icon trợ lý CSKH ở góc trên tab Của tôi", false);
+                tr(context, "Ẩn nút tai nghe hỗ trợ / CSKH", "Hide support headset icon"),
+                tr(context, "Ẩn icon trợ lý CSKH ở góc trên tab Của tôi", "Hide top-right support/AI assistant icon in Me tab"), false);
         content.addView(uiCard);
 
         // Section 3: Camera & Player
-        content.addView(buildSectionLabel(context, "CAMERA & TRÌNH PHÁT"));
+        content.addView(buildSectionLabel(context, tr(context, "CAMERA & TRÌNH PHÁT", "CAMERA & PLAYER")));
         LinearLayout camCard = buildGroupCard(context);
         addSwitchRow(context, camCard, prefs, KEY_REMOVE_WATERMARK, true,
-                "Bỏ watermark logo Yoosee",
-                "Ảnh chụp & video lưu từ camera không bị đóng dấu logo", true);
+                tr(context, "Bỏ watermark logo Yoosee", "Remove Yoosee watermark"),
+                tr(context, "Ảnh chụp & video lưu từ camera không bị đóng dấu logo", "Keep camera snapshots and recordings watermark-free"), true);
         addSwitchRow(context, camCard, prefs, KEY_KEEP_SCREEN_ON, true,
-                "Giữ màn hình luôn sáng khi xem camera",
-                "Ngăn tự tắt màn hình trong lúc theo dõi trực tiếp / xem lại", false);
+                tr(context, "Giữ màn hình luôn sáng khi xem camera", "Keep screen awake while viewing"),
+                tr(context, "Ngăn tự tắt màn hình trong lúc theo dõi trực tiếp / xem lại", "Prevent screen timeout during live view and playback"), false);
         content.addView(camCard);
 
         // Section 4: Privacy & System
-        content.addView(buildSectionLabel(context, "QUYỀN RIÊNG TƯ & HỆ THỐNG"));
+        content.addView(buildSectionLabel(context, tr(context, "QUYỀN RIÊNG TƯ & HỆ THỐNG", "PRIVACY & SYSTEM")));
         LinearLayout sysCard = buildGroupCard(context);
         addSwitchRow(context, sysCard, prefs, KEY_FAST_START, true,
-                "Khởi động nhanh",
-                "Bỏ qua nạp SDK quảng cáo lúc mở app, giảm RAM/pin", true);
+                tr(context, "Khởi động nhanh", "Fast start"),
+                tr(context, "Bỏ qua nạp SDK quảng cáo lúc mở app, giảm RAM/pin", "Skip ad SDK init on launch to save RAM and battery"), true);
         addSwitchRow(context, sysCard, prefs, KEY_DISABLE_APP_UPDATE, true,
-                "Tắt kiểm tra & nhắc cập nhật app",
-                "Tránh cập nhật đè làm mất bản patch Yoosee Mod", true);
+                tr(context, "Tắt kiểm tra & nhắc cập nhật app", "Disable in-app updates"),
+                tr(context, "Tránh cập nhật đè làm mất bản patch Yoosee Mod", "Prevent updates from overwriting the patched app"), true);
         addSwitchRow(context, sysCard, prefs, KEY_ALLOW_SCREENSHOTS, true,
-                "Cho phép chụp màn hình mọi nơi",
-                "Gỡ cờ FLAG_SECURE chặn chụp / quay màn hình", true);
+                tr(context, "Cho phép chụp màn hình mọi nơi", "Allow screenshots everywhere"),
+                tr(context, "Gỡ cờ FLAG_SECURE chặn chụp / quay màn hình", "Clear FLAG_SECURE across app screens"), true);
         addSwitchRow(context, sysCard, prefs, KEY_BLOCK_AD_TRACKING, true,
-                "Chặn thống kê quảng cáo",
-                "Ngừng upload lịch sử hiển thị quảng cáo lên server", true);
+                tr(context, "Chặn thống kê quảng cáo", "Block ad telemetry"),
+                tr(context, "Ngừng upload lịch sử hiển thị quảng cáo lên server", "Stop uploading ad impression logs"), true);
         addSwitchRow(context, sysCard, prefs, KEY_BLOCK_SENSORS_TRACKING, true,
-                "Chặn tracking SensorsData",
-                "Chặn thu thập hành vi bấm nút & màn hình", true);
+                tr(context, "Chặn tracking SensorsData", "Block SensorsData tracking"),
+                tr(context, "Chặn thu thập hành vi bấm nút & màn hình", "Disable screen and click analytics collection"), true);
         addSwitchRow(context, sysCard, prefs, KEY_BLOCK_BG_TRACKING, true,
-                "Chặn tracking nền (Firebase & Bugly)",
-                "Tắt Firebase Analytics và báo cáo lỗi ngầm Bugly", false);
+                tr(context, "Chặn tracking nền (Firebase & Bugly)", "Block background tracking (Firebase & Bugly)"),
+                tr(context, "Tắt Firebase Analytics và báo cáo lỗi ngầm Bugly", "Disable Firebase Analytics and Bugly crash reports"), false);
         content.addView(sysCard);
 
         // Section 5: Tools
-        content.addView(buildSectionLabel(context, "CÔNG CỤ NHANH"));
+        content.addView(buildSectionLabel(context, tr(context, "CÔNG CỤ NHANH", "QUICK TOOLS")));
         LinearLayout toolsRow = new LinearLayout(context);
         toolsRow.setOrientation(LinearLayout.HORIZONTAL);
         toolsRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -801,12 +829,12 @@ public final class YooseeModSettings {
                 openDebugActivity(context);
             }
         }));
-        toolsRow.addView(buildToolButton(context, "Mặc định", new View.OnClickListener() {
+        toolsRow.addView(buildToolButton(context, tr(context, "Mặc định", "Reset"), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 prefs.edit().clear().apply();
                 dialog.dismiss();
-                Toast.makeText(context, "Đã đặt lại cài đặt mặc định", Toast.LENGTH_SHORT).show();
+                Toast.makeText(context, tr(context, "Đã đặt lại cài đặt mặc định", "Settings reset to defaults"), Toast.LENGTH_SHORT).show();
                 showSettingsDialog(context);
             }
         }));
@@ -829,7 +857,7 @@ public final class YooseeModSettings {
         footer.setPadding(dp(context, 14), dp(context, 12), dp(context, 14), dp(context, 12));
 
         TextView closeBtn = new TextView(context);
-        closeBtn.setText("Đóng");
+        closeBtn.setText(tr(context, "Đóng", "Close"));
         closeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         closeBtn.setTextColor(COLOR_TEXT_SECONDARY);
         closeBtn.setTypeface(Typeface.DEFAULT_BOLD);
@@ -848,7 +876,7 @@ public final class YooseeModSettings {
         });
 
         TextView restartBtn = new TextView(context);
-        restartBtn.setText("Khởi động lại app");
+        restartBtn.setText(tr(context, "Khởi động lại app", "Restart app"));
         restartBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         restartBtn.setTextColor(Color.WHITE);
         restartBtn.setTypeface(Typeface.DEFAULT_BOLD);
@@ -1022,7 +1050,7 @@ public final class YooseeModSettings {
             }
             context.startActivity(intent);
         } catch (Throwable t) {
-            Toast.makeText(context, "Không mở được menu Debug: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, tr(context, "Không mở được menu Debug: ", "Failed to open Debug menu: ") + t.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -1039,7 +1067,7 @@ public final class YooseeModSettings {
             }
             android.os.Process.killProcess(android.os.Process.myPid());
         } catch (Throwable t) {
-            Toast.makeText(context, "Hãy đóng và mở lại app thủ công.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, tr(context, "Hãy đóng và mở lại app thủ công.", "Please close and reopen the app manually."), Toast.LENGTH_SHORT).show();
         }
     }
 

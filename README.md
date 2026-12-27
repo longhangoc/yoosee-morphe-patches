@@ -101,7 +101,7 @@ Reduce startup delay, RAM usage, battery drain, and unnecessary analytics upload
   - <strong>Fast start (skip ad SDK init)</strong> — default: <code>ON</code>
   - <strong>Block background tracking (Firebase &amp; Bugly)</strong> — default: <code>ON</code>
 
-  Also includes a MicroG-RE status badge, quick shortcuts to <strong>MicroG Settings</strong>, Yoosee's internal <code>ComposeDebugActivity</code>, a <strong>Reset defaults</strong> button, and a one-tap <strong>Restart app</strong> action.
+  Also includes automatic <strong>Vietnamese &amp; English</strong> localization following the app language, a MicroG-RE status badge, quick shortcuts to <strong>MicroG Settings</strong>, Yoosee's internal <code>ComposeDebugActivity</code>, a <strong>Reset defaults</strong> button, and a one-tap <strong>Restart app</strong> action.
 </details>
 
 <details>
