@@ -237,3 +237,52 @@ object GoogleSignatureVerifierIsUidSignedFingerprint : Fingerprint(
     returnType = "Z",
     parameters = listOf("I")
 )
+
+// UI Cleanup, Camera Experience & System
+
+object WaterMarkConfigBuildFingerprint : Fingerprint(
+    definingClass = "Lcom/jwkj/impl_monitor/utils/g0;",
+    name = "a",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "Ljava/lang/String;",
+    parameters = listOf("Z", "Ljava/lang/String;", "I", "I", "F")
+)
+
+object DeviceFunctionViewShowBadgeFingerprint : Fingerprint(
+    definingClass = "Lcom/jwkj/impl_dev_list/ui/widget/DeviceFunctionView;",
+    name = "l",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf(
+        "Lcom/jwkj/contact/Contact;",
+        "I",
+        "Landroid/widget/TextView;",
+        "Ljava/lang/String;",
+        "Landroid/widget/ImageView;",
+        "I"
+    )
+)
+
+object AppUpdateCheckFingerprint : Fingerprint(
+    definingClass = "Lcom/jwkj/impl_backstage_task/app_update/AppUpdateApiImpl;",
+    name = "checkAppUpdate",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "V",
+    parameters = listOf("Lcom/jwkj/api_backstage_task/api/AppUpdateApi\$b;")
+)
+
+object AppUpdateDialogFingerprint : Fingerprint(
+    definingClass = "Lcom/jwkj/impl_backstage_task/app_update/AppUpdateApiImpl;",
+    name = "appUpdateWithAppUpdateDialog",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "V",
+    parameters = listOf("Landroid/app/Activity;", "Lcom/jwkj/api_backstage_task/api/AppUpdateApi\$a;")
+)
+
+object AppUpdateShouldCheckFingerprint : Fingerprint(
+    definingClass = "Lcom/jwkj/impl_backstage_task/app_update/AppUpdateApiImpl;",
+    name = "shouldCheckNeedUpdate",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "Z",
+    parameters = listOf("Ljava/lang/String;")
+)

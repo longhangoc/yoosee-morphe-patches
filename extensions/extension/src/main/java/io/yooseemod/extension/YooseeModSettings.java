@@ -1,6 +1,7 @@
 package io.yooseemod.extension;
 
 import android.app.Activity;
+import android.app.Application;
 import android.app.Dialog;
 import android.content.ComponentName;
 import android.content.Context;
@@ -11,6 +12,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -26,9 +28,11 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.lang.reflect.Field;
+
 /**
- * Runtime settings store, MicroG-RE availability helper, and modern in-app Mod Settings UI
- * for Yoosee Morphe Patches.
+ * Runtime settings store, Activity lifecycle window-flag hooks, MicroG-RE helper,
+ * and modern in-app Mod Settings UI for Yoosee Morphe Patches.
  */
 public final class YooseeModSettings {
     private static final String PREFS_NAME = "morphe_yoosee_mod";
@@ -36,16 +40,30 @@ public final class YooseeModSettings {
     private static final String MICROG_PACKAGE = "app.morphe.android.gms";
     private static final String MICROG_SETTINGS_ACTIVITY = "org.microg.gms.ui.SettingsActivity";
 
+    // Ads & Promotions
     public static final String KEY_BLOCK_ADS = "block_ads";
     public static final String KEY_BLOCK_REWARD_ADS = "block_reward_ads";
     public static final String KEY_HIDE_PROMO_BANNERS = "hide_promo_banners";
     public static final String KEY_HIDE_PROMO_POPUPS = "hide_promo_popups";
     public static final String KEY_HIDE_H5_MALL = "hide_h5_mall";
     public static final String KEY_HIDE_FREE_AD_BTN = "hide_free_ad_btn";
+
+    // UI Cleanup
+    public static final String KEY_HIDE_CLOUD_BADGES = "hide_cloud_badges";
+    public static final String KEY_CLEAN_MY_PAGE = "clean_my_page";
+    public static final String KEY_HIDE_SUPPORT_ICON = "hide_support_icon";
+
+    // Camera & Player
+    public static final String KEY_REMOVE_WATERMARK = "remove_watermark";
+    public static final String KEY_KEEP_SCREEN_ON = "keep_screen_on";
+
+    // Privacy & System
+    public static final String KEY_FAST_START = "fast_start";
     public static final String KEY_BLOCK_AD_TRACKING = "block_ad_tracking";
     public static final String KEY_BLOCK_SENSORS_TRACKING = "block_sensors_tracking";
-    public static final String KEY_FAST_START = "fast_start";
     public static final String KEY_BLOCK_BG_TRACKING = "block_bg_tracking";
+    public static final String KEY_DISABLE_APP_UPDATE = "disable_app_update";
+    public static final String KEY_ALLOW_SCREENSHOTS = "allow_screenshots";
 
     // GwellAdType.INTEGRAL_INCENTIVE_AD_TYPE.value == 6
     private static final int AD_TYPE_REWARDED = 6;
@@ -66,6 +84,7 @@ public final class YooseeModSettings {
     private static final int COLOR_WARN_FG = Color.parseColor("#B55D00");
 
     private static volatile Context appContext;
+    private static volatile boolean lifecycleRegistered;
 
     private YooseeModSettings() {
     }
@@ -75,7 +94,62 @@ public final class YooseeModSettings {
             return;
         }
         Context applicationContext = context.getApplicationContext();
-        appContext = applicationContext != null ? applicationContext : context;
+        Context resolved = applicationContext != null ? applicationContext : context;
+        appContext = resolved;
+
+        if (!lifecycleRegistered && resolved instanceof Application) {
+            lifecycleRegistered = true;
+            ((Application) resolved).registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
+                @Override
+                public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
+                    applyWindowFlags(activity);
+                }
+
+                @Override
+                public void onActivityStarted(Activity activity) {
+                }
+
+                @Override
+                public void onActivityResumed(Activity activity) {
+                    applyWindowFlags(activity);
+                }
+
+                @Override
+                public void onActivityPaused(Activity activity) {
+                }
+
+                @Override
+                public void onActivityStopped(Activity activity) {
+                }
+
+                @Override
+                public void onActivitySaveInstanceState(Activity activity, Bundle outState) {
+                }
+
+                @Override
+                public void onActivityDestroyed(Activity activity) {
+                }
+            });
+        }
+    }
+
+    private static void applyWindowFlags(Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        Window window = activity.getWindow();
+        if (window == null) {
+            return;
+        }
+        if (isAllowScreenshots()) {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        }
+        if (isKeepScreenOn()) {
+            String className = activity.getClass().getName();
+            if (className.contains("Monitor") || className.contains("Playback") || className.contains("Player")) {
+                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            }
+        }
     }
 
     /**
@@ -141,6 +215,30 @@ public final class YooseeModSettings {
         return getBool(KEY_HIDE_FREE_AD_BTN, true);
     }
 
+    public static boolean isHideCloudBadges() {
+        return getBool(KEY_HIDE_CLOUD_BADGES, true);
+    }
+
+    public static boolean isCleanMyPage() {
+        return getBool(KEY_CLEAN_MY_PAGE, true);
+    }
+
+    public static boolean isHideSupportIcon() {
+        return getBool(KEY_HIDE_SUPPORT_ICON, false);
+    }
+
+    public static boolean isRemoveWatermark() {
+        return getBool(KEY_REMOVE_WATERMARK, true);
+    }
+
+    public static boolean isKeepScreenOn() {
+        return getBool(KEY_KEEP_SCREEN_ON, true);
+    }
+
+    public static boolean isFastStart() {
+        return getBool(KEY_FAST_START, true);
+    }
+
     public static boolean isBlockAdTracking() {
         return getBool(KEY_BLOCK_AD_TRACKING, true);
     }
@@ -149,12 +247,16 @@ public final class YooseeModSettings {
         return getBool(KEY_BLOCK_SENSORS_TRACKING, true);
     }
 
-    public static boolean isFastStart() {
-        return getBool(KEY_FAST_START, true);
-    }
-
     public static boolean isBlockBgTracking() {
         return getBool(KEY_BLOCK_BG_TRACKING, true);
+    }
+
+    public static boolean isDisableAppUpdate() {
+        return getBool(KEY_DISABLE_APP_UPDATE, true);
+    }
+
+    public static boolean isAllowScreenshots() {
+        return getBool(KEY_ALLOW_SCREENSHOTS, true);
     }
 
     public static boolean shouldSkipAdSdkInit() {
@@ -175,6 +277,42 @@ public final class YooseeModSettings {
         init(button.getContext());
         if (isHideFreeAdButton()) {
             button.setVisibility(View.GONE);
+        }
+    }
+
+    /**
+     * Hides promotional / clutter sections inside SettingFrag's FragmentSettingBinding.
+     */
+    public static void applySettingFragCleanup(Object viewDataBinding) {
+        if (viewDataBinding == null) {
+            return;
+        }
+        if (isCleanMyPage()) {
+            collapseBindingField(viewDataBinding, "rvEquityOrders");
+            collapseBindingField(viewDataBinding, "llSvip");
+            collapseBindingField(viewDataBinding, "rlCoins");
+            collapseBindingField(viewDataBinding, "llCoins");
+        }
+        if (isHideSupportIcon()) {
+            collapseBindingField(viewDataBinding, "ivAiRebot");
+        }
+    }
+
+    private static void collapseBindingField(Object binding, String fieldName) {
+        try {
+            Field f = binding.getClass().getField(fieldName);
+            Object val = f.get(binding);
+            if (val instanceof View) {
+                View v = (View) val;
+                v.setVisibility(View.GONE);
+                ViewGroup.LayoutParams lp = v.getLayoutParams();
+                if (lp != null) {
+                    lp.width = 0;
+                    lp.height = 0;
+                    v.setLayoutParams(lp);
+                }
+            }
+        } catch (Throwable ignored) {
         }
     }
 
@@ -284,7 +422,6 @@ public final class YooseeModSettings {
         cardParams.setMargins(marginH, marginV, marginH, marginV);
         card.setLayoutParams(cardParams);
 
-        // Blue icon badge
         TextView badge = new TextView(context);
         badge.setText("M");
         badge.setTextColor(Color.WHITE);
@@ -296,7 +433,6 @@ public final class YooseeModSettings {
         badgeParams.rightMargin = dp(context, 12);
         badge.setLayoutParams(badgeParams);
 
-        // Text column
         LinearLayout textCol = new LinearLayout(context);
         textCol.setOrientation(LinearLayout.VERTICAL);
         textCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
@@ -308,7 +444,7 @@ public final class YooseeModSettings {
         title.setTypeface(Typeface.DEFAULT_BOLD);
 
         TextView subtitle = new TextView(context);
-        subtitle.setText("Chặn quảng cáo, khuyến mãi, MicroG & tốc độ");
+        subtitle.setText("Quảng cáo, giao diện, camera, MicroG & bảo mật");
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         subtitle.setTextColor(COLOR_TEXT_SECONDARY);
         subtitle.setPadding(0, dp(context, 2), 0, 0);
@@ -316,7 +452,6 @@ public final class YooseeModSettings {
         textCol.addView(title);
         textCol.addView(subtitle);
 
-        // Right chevron
         TextView chevron = new TextView(context);
         chevron.setText("›");
         chevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
@@ -351,7 +486,6 @@ public final class YooseeModSettings {
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCancelable(true);
 
-        // Root rounded dialog container
         LinearLayout root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackground(roundedRect(COLOR_SURFACE, COLOR_BORDER, dp(context, 1), dp(context, 22)));
@@ -386,12 +520,11 @@ public final class YooseeModSettings {
         headerTop.addView(versionChip);
 
         TextView headerSub = new TextView(context);
-        headerSub.setText("Thay đổi được lưu tự động • Khởi động lại app để áp dụng");
+        headerSub.setText("Lưu tự động khi gạt • Khởi động lại app để áp dụng đầy đủ");
         headerSub.setTextColor(Color.parseColor("#DCEBFF"));
         headerSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         headerSub.setPadding(0, dp(context, 4), 0, dp(context, 10));
 
-        // MicroG-RE status pill
         boolean microgOk = isMicroGInstalled(context);
         TextView microgPill = new TextView(context);
         microgPill.setText(microgOk
@@ -402,11 +535,10 @@ public final class YooseeModSettings {
         microgPill.setTextColor(microgOk ? COLOR_SUCCESS_FG : COLOR_WARN_FG);
         microgPill.setBackground(roundedRect(microgOk ? COLOR_SUCCESS_BG : COLOR_WARN_BG, Color.TRANSPARENT, 0, dp(context, 12)));
         microgPill.setPadding(dp(context, 12), dp(context, 6), dp(context, 12), dp(context, 6));
-        LinearLayout.LayoutParams pillParams = new LinearLayout.LayoutParams(
+        microgPill.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        microgPill.setLayoutParams(pillParams);
+        ));
         microgPill.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -422,12 +554,8 @@ public final class YooseeModSettings {
         // 2. Scrollable Content
         ScrollView scrollView = new ScrollView(context);
         scrollView.setVerticalScrollBarEnabled(false);
-        LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                0,
-                1.0f
-        );
-        scrollView.setLayoutParams(scrollParams);
+        scrollView.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f));
 
         LinearLayout content = new LinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -456,25 +584,56 @@ public final class YooseeModSettings {
                 "Tắt mặc định để vẫn nhận điểm thưởng nếu cần", false);
         content.addView(adsCard);
 
-        // Section 2: Privacy & Performance
-        content.addView(buildSectionLabel(context, "QUYỀN RIÊNG TƯ & TỐC ĐỘ"));
-        LinearLayout perfCard = buildGroupCard(context);
-        addSwitchRow(context, perfCard, prefs, KEY_FAST_START, true,
+        // Section 2: UI Cleanup
+        content.addView(buildSectionLabel(context, "DỌN GIAO DIỆN"));
+        LinearLayout uiCard = buildGroupCard(context);
+        addSwitchRow(context, uiCard, prefs, KEY_HIDE_CLOUD_BADGES, true,
+                "Ẩn nhãn \"Đã hết hạn\" / \"Chưa kích hoạt\"",
+                "Bỏ nhãn đỏ dịch vụ đám mây / 4G trên từng thẻ camera", true);
+        addSwitchRow(context, uiCard, prefs, KEY_CLEAN_MY_PAGE, true,
+                "Dọn gọn tab Của tôi",
+                "Ẩn thẻ Dịch vụ quyền lợi, Đơn hàng, SVIP và Xu", true);
+        addSwitchRow(context, uiCard, prefs, KEY_HIDE_SUPPORT_ICON, false,
+                "Ẩn nút tai nghe hỗ trợ / CSKH",
+                "Ẩn icon trợ lý CSKH ở góc trên tab Của tôi", false);
+        content.addView(uiCard);
+
+        // Section 3: Camera & Player
+        content.addView(buildSectionLabel(context, "CAMERA & TRÌNH PHÁT"));
+        LinearLayout camCard = buildGroupCard(context);
+        addSwitchRow(context, camCard, prefs, KEY_REMOVE_WATERMARK, true,
+                "Bỏ watermark logo Yoosee",
+                "Ảnh chụp & video lưu từ camera không bị đóng dấu logo", true);
+        addSwitchRow(context, camCard, prefs, KEY_KEEP_SCREEN_ON, true,
+                "Giữ màn hình luôn sáng khi xem camera",
+                "Ngăn tự tắt màn hình trong lúc theo dõi trực tiếp / xem lại", false);
+        content.addView(camCard);
+
+        // Section 4: Privacy & System
+        content.addView(buildSectionLabel(context, "QUYỀN RIÊNG TƯ & HỆ THỐNG"));
+        LinearLayout sysCard = buildGroupCard(context);
+        addSwitchRow(context, sysCard, prefs, KEY_FAST_START, true,
                 "Khởi động nhanh",
                 "Bỏ qua nạp SDK quảng cáo lúc mở app, giảm RAM/pin", true);
-        addSwitchRow(context, perfCard, prefs, KEY_BLOCK_AD_TRACKING, true,
+        addSwitchRow(context, sysCard, prefs, KEY_DISABLE_APP_UPDATE, true,
+                "Tắt kiểm tra & nhắc cập nhật app",
+                "Tránh cập nhật đè làm mất bản patch Yoosee Mod", true);
+        addSwitchRow(context, sysCard, prefs, KEY_ALLOW_SCREENSHOTS, true,
+                "Cho phép chụp màn hình mọi nơi",
+                "Gỡ cờ FLAG_SECURE chặn chụp / quay màn hình", true);
+        addSwitchRow(context, sysCard, prefs, KEY_BLOCK_AD_TRACKING, true,
                 "Chặn thống kê quảng cáo",
                 "Ngừng upload lịch sử hiển thị quảng cáo lên server", true);
-        addSwitchRow(context, perfCard, prefs, KEY_BLOCK_SENSORS_TRACKING, true,
+        addSwitchRow(context, sysCard, prefs, KEY_BLOCK_SENSORS_TRACKING, true,
                 "Chặn tracking SensorsData",
                 "Chặn thu thập hành vi bấm nút & màn hình", true);
-        addSwitchRow(context, perfCard, prefs, KEY_BLOCK_BG_TRACKING, true,
+        addSwitchRow(context, sysCard, prefs, KEY_BLOCK_BG_TRACKING, true,
                 "Chặn tracking nền (Firebase & Bugly)",
                 "Tắt Firebase Analytics và báo cáo lỗi ngầm Bugly", false);
-        content.addView(perfCard);
+        content.addView(sysCard);
 
-        // Section 3: Tools
-        content.addView(buildSectionLabel(context, "CÔNG CỤ & HỆ THỐNG"));
+        // Section 5: Tools
+        content.addView(buildSectionLabel(context, "CÔNG CỤ NHANH"));
         LinearLayout toolsRow = new LinearLayout(context);
         toolsRow.setOrientation(LinearLayout.HORIZONTAL);
         toolsRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -552,9 +711,8 @@ public final class YooseeModSettings {
         restartBtn.setGravity(Gravity.CENTER);
         restartBtn.setBackground(gradientRect(COLOR_PRIMARY, COLOR_PRIMARY_LIGHT, dp(context, 12)));
         restartBtn.setPadding(dp(context, 16), dp(context, 11), dp(context, 16), dp(context, 11));
-        LinearLayout.LayoutParams restartParams = new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.5f);
-        restartBtn.setLayoutParams(restartParams);
+        restartBtn.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.5f));
         restartBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -574,7 +732,7 @@ public final class YooseeModSettings {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             DisplayMetrics dm = context.getResources().getDisplayMetrics();
             int width = Math.min((int) (dm.widthPixels * 0.92f), dp(context, 420));
-            int maxHeight = (int) (dm.heightPixels * 0.84f);
+            int maxHeight = (int) (dm.heightPixels * 0.85f);
             window.setLayout(width, maxHeight);
             WindowManager.LayoutParams lp = window.getAttributes();
             lp.gravity = Gravity.CENTER;
