@@ -38,7 +38,7 @@ import java.util.Locale;
 public final class YooseeModSettings {
     private static final String PREFS_NAME = "morphe_yoosee_mod";
     private static final String ROW_TAG = "morphe_yoosee_mod_row";
-    private static final String MOD_VERSION = "1.3.0";
+    private static final String MOD_VERSION = "1.3.1";
     private static final String MICROG_PACKAGE = "app.morphe.android.gms";
     private static final String MICROG_SETTINGS_ACTIVITY = "org.microg.gms.ui.SettingsActivity";
     private static final String MICROG_DOWNLOAD_URL = "https://github.com/MorpheApp/MicroG-RE/releases/latest";
@@ -67,6 +67,7 @@ public final class YooseeModSettings {
     public static final String KEY_BLOCK_BG_TRACKING = "block_bg_tracking";
     public static final String KEY_DISABLE_APP_UPDATE = "disable_app_update";
     public static final String KEY_ALLOW_SCREENSHOTS = "allow_screenshots";
+    public static final String KEY_SUPPRESS_ERROR_10901050 = "suppress_error_10901050";
 
     // GwellAdType.INTEGRAL_INCENTIVE_AD_TYPE.value == 6
     private static final int AD_TYPE_REWARDED = 6;
@@ -414,6 +415,17 @@ public final class YooseeModSettings {
 
     public static boolean isAllowScreenshots() {
         return getBool(KEY_ALLOW_SCREENSHOTS, true);
+    }
+
+    public static boolean isSuppressError10901050() {
+        return getBool(KEY_SUPPRESS_ERROR_10901050, true);
+    }
+
+    public static boolean shouldSuppressToast(CharSequence message) {
+        if (!isSuppressError10901050() || message == null) {
+            return false;
+        }
+        return message.toString().contains("10901050");
     }
 
     public static boolean shouldSkipAdSdkInit() {
@@ -801,7 +813,10 @@ public final class YooseeModSettings {
                 tr(context, "Chặn thu thập hành vi bấm nút & màn hình", "Disable screen and click analytics collection"), true);
         addSwitchRow(context, sysCard, prefs, KEY_BLOCK_BG_TRACKING, true,
                 tr(context, "Chặn tracking nền (Firebase & Bugly)", "Block background tracking (Firebase & Bugly)"),
-                tr(context, "Tắt Firebase Analytics và báo cáo lỗi ngầm Bugly", "Disable Firebase Analytics and Bugly crash reports"), false);
+                tr(context, "Tắt Firebase Analytics và báo cáo lỗi ngầm Bugly", "Disable Firebase Analytics and Bugly crash reports"), true);
+        addSwitchRow(context, sysCard, prefs, KEY_SUPPRESS_ERROR_10901050, true,
+                tr(context, "Ẩn lỗi 10901050 & tắt quét clipboard", "Hide error 10901050 & clipboard scan"),
+                tr(context, "Chặn thông báo 'Thao tác thất bại(10901050)' và tắt tự đọc bộ nhớ tạm khi mở app", "Suppress 'Operation failed(10901050)' toast and stop auto-reading clipboard on launch"), false);
         content.addView(sysCard);
 
         // Section 5: Tools

@@ -304,3 +304,46 @@ object LegacyGoogleLoginStrategyFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf("Landroid/app/Activity;", "Lfk/a;")
 )
+
+// Clipboard auto-scan & error 10901050 toast suppression
+
+object ClipboardContentProcessorFingerprint : Fingerprint(
+    definingClass = "Lkh/b;",
+    name = "a",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "V",
+    parameters = listOf("Landroid/app/Activity;")
+)
+
+object ErrorCodeToastShowFingerprint : Fingerprint(
+    definingClass = "Lim/b;",
+    name = "c",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "V",
+    parameters = listOf("Ljava/lang/String;")
+)
+
+object GwToastShowDurationFingerprint : Fingerprint(
+    definingClass = "Lrm/a;",
+    name = "b",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("Ljava/lang/CharSequence;", "I")
+)
+
+object GwToastShowShortDFingerprint : Fingerprint(
+    definingClass = "Lrm/a;",
+    name = "d",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("Ljava/lang/CharSequence;")
+)
+
+object GwToastShowShortFFingerprint : Fingerprint(
+    definingClass = "Lrm/a;",
+    name = "f",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("Ljava/lang/CharSequence;")
+)
+
