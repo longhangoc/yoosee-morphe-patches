@@ -1,3 +1,9 @@
+## [1.4.0](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.3.1...v1.4.0) (2026-12-29)
+
+### ✨ New Features
+
+* **perf,i18n:** add 4 smoothness optimizations, Hardware Decode/QPlayer controls, and VI/EN Debug page localization (v1.4.0) ([383fa65](https://github.com/longhangoc/yoosee-morphe-patches/commit/383fa65ad619856e671f8a4903c10601bc912eb1))
+
 ## [1.3.1](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.3.0...v1.3.1) (2026-12-29)
 
 ### 🐛 Bug Fixes
