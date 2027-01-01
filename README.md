@@ -1,98 +1,100 @@
 <h1 align="center">Yoosee Morphe Patches</h1>
 
 <p align="center">
-  Bộ patch <a href="https://morphe.software">Morphe</a> cho ứng dụng camera Yoosee (<code>com.yoosee</code>):<br>
-  chặn quảng cáo, dọn giao diện, thêm tùy chọn camera, giảm theo dõi và đăng nhập Google qua MicroG-RE.
+  <b>English</b> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/longhangoc/yoosee-morphe-patches/releases/latest"><img alt="Bản mới nhất" src="https://img.shields.io/github/v/release/longhangoc/yoosee-morphe-patches?display_name=tag&label=Release&style=for-the-badge"></a>
-  <a href="https://github.com/longhangoc/yoosee-morphe-patches/releases"><img alt="Lượt tải" src="https://img.shields.io/github/downloads/longhangoc/yoosee-morphe-patches/total?label=Downloads&style=for-the-badge"></a>
-  <a href="https://morphe.software/add-source?github=longhangoc/yoosee-morphe-patches"><img alt="Thêm vào Morphe" src="https://img.shields.io/badge/Morphe-Add%20Source-00A8FF?style=for-the-badge"></a>
+  <a href="https://morphe.software">Morphe</a> patches for the Yoosee camera app (<code>com.yoosee</code>):<br>
+  ad blocking, a cleaner UI, camera options, less tracking and Google Sign-In through MicroG-RE.
 </p>
 
-> **English:** Morphe patches for Yoosee `6.48.1`: ad and promo blocking, UI cleanup, camera options, privacy toggles and MicroG-RE Google Sign-In, with a Vietnamese/English in-app settings page. See [PATCHES.md](PATCHES.md) for the patch list.
+<p align="center">
+  <a href="https://github.com/longhangoc/yoosee-morphe-patches/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/longhangoc/yoosee-morphe-patches?display_name=tag&label=Release&style=for-the-badge"></a>
+  <a href="https://github.com/longhangoc/yoosee-morphe-patches/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/longhangoc/yoosee-morphe-patches/total?label=Downloads&style=for-the-badge"></a>
+  <a href="https://morphe.software/add-source?github=longhangoc/yoosee-morphe-patches"><img alt="Add to Morphe" src="https://img.shields.io/badge/Morphe-Add%20Source-00A8FF?style=for-the-badge"></a>
+</p>
 
-## Cài đặt
+## Install
 
-1. Tải APK gốc Yoosee **6.48.1** (gói `.apkm` trên APKMirror). Chỉ phiên bản này được hỗ trợ.
-2. Trong Morphe Manager, [thêm nguồn patch này](https://morphe.software/add-source?github=longhangoc/yoosee-morphe-patches), hoặc dán `https://github.com/longhangoc/yoosee-morphe-patches`.
-3. Chọn APK, giữ các patch mặc định rồi bấm patch và cài đặt.
+1. Download the original Yoosee **6.48.1** APK (the `.apkm` bundle on APKMirror). Only this version is supported.
+2. In Morphe Manager, [add this patch source](https://morphe.software/add-source?github=longhangoc/yoosee-morphe-patches), or paste `https://github.com/longhangoc/yoosee-morphe-patches`.
+3. Select the APK, keep the default patches, then patch and install.
 
-Bạn cũng có thể tải file `.mpp` ở trang [Releases](https://github.com/longhangoc/yoosee-morphe-patches/releases/latest) để dùng với [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop).
+You can also download the `.mpp` file from [Releases](https://github.com/longhangoc/yoosee-morphe-patches/releases/latest) and use it with [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop).
 
-Mặc định app được cài dưới tên gói `app.morphe.com.yoosee`, nên chạy song song được với Yoosee gốc. Đổi tùy chọn **Package name** thành `com.yoosee` nếu muốn thay thế app gốc (phải gỡ app gốc trước).
+By default the app is installed as `app.morphe.com.yoosee`, so it runs alongside the official Yoosee. To replace the official app instead, set the **Package name** option to `com.yoosee` (uninstall the official app first).
 
-### Đăng nhập Google
+### Google Sign-In
 
-Cần cài [Morphe MicroG-RE](https://github.com/MorpheApp/MicroG-RE/releases/latest) và thêm tài khoản Google vào đó trước. Nếu chưa cài, app sẽ hiện hộp thoại kèm link tải. Đăng nhập bằng email hoặc số điện thoại thì không cần MicroG.
+Install [Morphe MicroG-RE](https://github.com/MorpheApp/MicroG-RE/releases/latest) and add your Google account to it first. If it is missing, the app shows a dialog with a download link. Signing in with email or phone number does not need MicroG.
 
-## Cài đặt Yoosee Mod
+## Yoosee Mod Settings
 
-Mở tab **Của tôi** rồi chọn **Cài đặt Yoosee Mod** (ngay trên mục *Giới thiệu*), hoặc nhấn giữ biểu tượng bánh răng. Giao diện tự chuyển tiếng Việt hoặc tiếng Anh theo ngôn ngữ của app.
+Open the **Me** tab and choose **Yoosee Mod Settings** (just above *About*), or long-press the gear icon. The page follows the app language, in Vietnamese or English.
 
-Thay đổi được lưu ngay. Một số tùy chọn chỉ có tác dụng sau khi bấm **Khởi động lại** ở góc trên bên phải.
+Changes are saved immediately. Some take effect only after you tap **Restart** in the top-right corner.
 
-### Quảng cáo và khuyến mãi
+### Ads and promotions
 
-| Tùy chọn | Mặc định |
+| Option | Default |
 |---|---|
-| Chặn quảng cáo mở app và banner | Bật |
-| Ẩn banner khuyến mãi và icon nổi | Bật |
-| Chặn popup quảng bá toàn màn hình | Bật |
-| Ẩn tab H5 / Mall | Bật |
-| Ẩn nút "Bỏ quảng cáo" | Bật |
-| Chặn video thưởng | **Tắt** |
+| Block startup and banner ads | On |
+| Hide promo banners and floating icons | On |
+| Block fullscreen promo popups | On |
+| Hide H5 / Mall tab | On |
+| Hide "Remove Ads" button | On |
+| Block rewarded video ads | **Off** |
 
-### Giao diện
+### Interface
 
-| Tùy chọn | Mặc định |
+| Option | Default |
 |---|---|
-| Ẩn nhãn "Đã hết hạn" / "Chưa kích hoạt" trên thẻ camera | Bật |
-| Dọn tab Của tôi (quyền lợi, đơn hàng, SVIP, Xu) | Bật |
-| Ẩn nút tai nghe hỗ trợ | **Tắt** |
+| Hide "Expired" / "Inactive" badges on camera cards | On |
+| Declutter the Me tab (equity services, orders, SVIP, coins) | On |
+| Hide the support headset icon | **Off** |
 
-### Camera và trình phát
+### Camera and player
 
-| Tùy chọn | Mặc định |
+| Option | Default |
 |---|---|
-| Bỏ watermark Yoosee trên ảnh chụp và video | Bật |
-| Giữ màn hình sáng khi xem camera | Bật |
-| Giải mã video bằng phần cứng | Theo thiết bị (bật trên máy 64-bit) |
-| Dùng trình phát QPlayer | Theo cấu hình của app |
+| Remove the Yoosee watermark from snapshots and recordings | On |
+| Keep the screen awake while viewing cameras | On |
+| Hardware video decoding | Depends on the device (on for 64-bit) |
+| Use the QPlayer engine | Follows the app's own setting |
 
-### Quyền riêng tư và hệ thống
+### Privacy and system
 
-| Tùy chọn | Mặc định |
+| Option | Default |
 |---|---|
-| Khởi động nhanh | Bật |
-| Tắt kiểm tra cập nhật trong app | Bật |
-| Cho phép chụp màn hình | Bật |
-| Chặn thống kê quảng cáo | Bật |
-| Chặn SensorsData | Bật |
-| Chặn Firebase Analytics và Bugly | Bật |
-| Ẩn lỗi 10901050 và tắt tự đọc clipboard | Bật |
+| Fast start | On |
+| Disable in-app update checks | On |
+| Allow screenshots | On |
+| Block ad telemetry | On |
+| Block SensorsData | On |
+| Block Firebase Analytics and Bugly | On |
+| Hide error 10901050 and stop reading the clipboard on launch | On |
 
-Mục **Tiện ích** còn có menu Debug nội bộ của Yoosee (đã dịch) và nút đặt lại mặc định.
+The **Utilities** section also has Yoosee's internal Debug menu (translated) and a reset-to-defaults button.
 
-## Điều cần biết
+## Good to know
 
-- **Video thưởng:** khi để nguyên mặc định, SDK quảng cáo vẫn được nạp để video thưởng hoạt động. Bật "Chặn video thưởng" (giữ "Chặn quảng cáo" và "Khởi động nhanh" đang bật) thì app bỏ hẳn SDK quảng cáo lúc mở.
-- **Fast Start:** patch này xóa một số thành phần tự khởi động của SDK quảng cáo ngay trong APK. Tắt tùy chọn trong app không khôi phục chúng. Nếu video thưởng gặp lỗi, hãy patch lại và bỏ chọn **Yoosee Fast Start**.
-- **Gói trả phí:** lưu trữ đám mây, tính năng AI và các dịch vụ được máy chủ xác thực **không** thể mở khóa bằng patch.
-- Đây là dự án cá nhân, không liên quan đến Yoosee hay Gwell. Bạn tự chịu rủi ro khi sử dụng.
+- **Rewarded ads:** with the default settings the ad SDK is still loaded so rewarded videos can work. Turn on "Block rewarded video ads" (with "Block ads" and "Fast start" on) and the app skips the ad SDK on launch.
+- **Fast Start:** this patch removes some ad SDK auto-start components from the APK itself. Turning the option off in the app does not restore them. If rewarded videos fail, patch again without **Yoosee Fast Start**.
+- **Paid plans:** cloud storage, AI features and other server-verified services **cannot** be unlocked by patches.
+- This is a personal project, not affiliated with Yoosee or Gwell. Use it at your own risk.
 
-## Build từ mã nguồn
+## Build from source
 
-Cần JDK 21 và Android SDK (`ANDROID_HOME`).
+Requires JDK 21 and the Android SDK (`ANDROID_HOME`).
 
 ```bash
-./gradlew :patches:buildAndroid   # tạo patches/build/libs/*.mpp
-./gradlew generatePatchesList     # cập nhật patches-list.json
+./gradlew :patches:buildAndroid   # builds patches/build/libs/*.mpp
+./gradlew generatePatchesList     # updates patches-list.json
 ```
 
-Trên Windows dùng `.\gradlew.bat`. Việc phát hành do GitHub Actions thực hiện khi có commit `fix:` hoặc `feat:` trên nhánh `main`.
+On Windows use `.\gradlew.bat`. GitHub Actions publishes a release when a `fix:` or `feat:` commit lands on `main`.
 
-## Giấy phép
+## License
 
-[GNU General Public License v3.0](LICENSE). Tác giả: [@longhangoc](https://github.com/longhangoc).
+[GNU General Public License v3.0](LICENSE). Author: [@longhangoc](https://github.com/longhangoc).
