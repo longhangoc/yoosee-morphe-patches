@@ -1,193 +1,98 @@
 <h1 align="center">Yoosee Morphe Patches</h1>
 
 <p align="center">
-  Morphe patches for Yoosee (<code>com.yoosee</code>) with ad &amp; promo blocking, UI cleanup, camera enhancements, privacy hardening, fast startup, Morphe MicroG-RE support, and a bilingual in-app Mod Settings menu.
+  Bộ patch <a href="https://morphe.software">Morphe</a> cho ứng dụng camera Yoosee (<code>com.yoosee</code>):<br>
+  chặn quảng cáo, dọn giao diện, thêm tùy chọn camera, giảm theo dõi và đăng nhập Google qua MicroG-RE.
 </p>
 
 <p align="center">
-  <a href="https://github.com/longhangoc/yoosee-morphe-patches/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/longhangoc/yoosee-morphe-patches?display_name=tag&label=Release&style=for-the-badge"></a>
-  <a href="https://github.com/longhangoc/yoosee-morphe-patches"><img alt="Total downloads" src="https://img.shields.io/github/downloads/longhangoc/yoosee-morphe-patches/total?label=Downloads&style=for-the-badge"></a>
-  <a href="https://morphe.software/add-source?github=longhangoc/yoosee-morphe-patches"><img alt="Add to Morphe" src="https://img.shields.io/badge/Morphe-Add%20Source-00A8FF?style=for-the-badge"></a>
-  <a href="https://github.com/longhangoc/yoosee-morphe-patches"><img alt="GitHub stars" src="https://img.shields.io/github/stars/longhangoc/yoosee-morphe-patches?style=social"></a>
+  <a href="https://github.com/longhangoc/yoosee-morphe-patches/releases/latest"><img alt="Bản mới nhất" src="https://img.shields.io/github/v/release/longhangoc/yoosee-morphe-patches?display_name=tag&label=Release&style=for-the-badge"></a>
+  <a href="https://github.com/longhangoc/yoosee-morphe-patches/releases"><img alt="Lượt tải" src="https://img.shields.io/github/downloads/longhangoc/yoosee-morphe-patches/total?label=Downloads&style=for-the-badge"></a>
+  <a href="https://morphe.software/add-source?github=longhangoc/yoosee-morphe-patches"><img alt="Thêm vào Morphe" src="https://img.shields.io/badge/Morphe-Add%20Source-00A8FF?style=for-the-badge"></a>
 </p>
 
-## Overview
+> **English:** Morphe patches for Yoosee `6.48.1`: ad and promo blocking, UI cleanup, camera options, privacy toggles and MicroG-RE Google Sign-In, with a Vietnamese/English in-app settings page. See [PATCHES.md](PATCHES.md) for the patch list.
 
-Yoosee Morphe Patches is a public Morphe source for Yoosee (<code>com.yoosee</code> <code>6.48.1</code>). It removes third-party ads, first-party promotional banners and popups, expired Cloud/4G badges, camera watermarks, background telemetry, and startup ad SDK overhead — while adding **Morphe MicroG-RE** support for Google Sign-In.
+## Cài đặt
 
-Every feature can be toggled individually from the built-in **Yoosee Mod Settings** (`Cài đặt Yoosee Mod`) dialog inside the app's *Me* / Settings screen, styled to match Yoosee's native UI and automatically localized in **Vietnamese &amp; English**.
+1. Tải APK gốc Yoosee **6.48.1** (gói `.apkm` trên APKMirror). Chỉ phiên bản này được hỗ trợ.
+2. Trong Morphe Manager, [thêm nguồn patch này](https://morphe.software/add-source?github=longhangoc/yoosee-morphe-patches), hoặc dán `https://github.com/longhangoc/yoosee-morphe-patches`.
+3. Chọn APK, giữ các patch mặc định rồi bấm patch và cài đặt.
 
-## Included Patches
+Bạn cũng có thể tải file `.mpp` ở trang [Releases](https://github.com/longhangoc/yoosee-morphe-patches/releases/latest) để dùng với [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop).
 
-### Ad &amp; Promotion Blocking
+Mặc định app được cài dưới tên gói `app.morphe.com.yoosee`, nên chạy song song được với Yoosee gốc. Đổi tùy chọn **Package name** thành `com.yoosee` nếu muốn thay thế app gốc (phải gỡ app gốc trước).
 
-Remove both third-party ad networks (AdMob, AppLovin, Pangle, TopOn, Bigo) and Yoosee's internal marketing banners, floating widgets, and fullscreen dialogs.
+### Đăng nhập Google
 
-<details>
-  <summary><code>Block Yoosee Ads</code></summary>
+Cần cài [Morphe MicroG-RE](https://github.com/MorpheApp/MicroG-RE/releases/latest) và thêm tài khoản Google vào đó trước. Nếu chưa cài, app sẽ hiện hộp thoại kèm link tải. Đăng nhập bằng email hoặc số điện thoại thì không cần MicroG.
 
-  Intercepts ad slot resolution in <code>GwAdManager.getPositionId(GwellAdType)</code> to block Splash, Banner, and Floating Banner ads. Rewarded video ads (<code>GwellAdType.INTEGRAL_INCENTIVE_AD_TYPE</code>) are controlled separately and remain enabled by default so optional reward flows still work.
+## Cài đặt Yoosee Mod
 
-  Also hides the H5 / Mall tab (<code>GwAdManager.isShowH5Ad()</code> and <code>ll_mall</code>) and the <code>FreeAdButton</code> widget.
-</details>
+Mở tab **Của tôi** rồi chọn **Cài đặt Yoosee Mod** (ngay trên mục *Giới thiệu*), hoặc nhấn giữ biểu tượng bánh răng. Giao diện tự chuyển tiếng Việt hoặc tiếng Anh theo ngôn ngữ của app.
 
-<details>
-  <summary><code>Block Yoosee Promo Banners &amp; Popups</code></summary>
+Thay đổi được lưu ngay. Một số tùy chọn chỉ có tác dụng sau khi bấm **Khởi động lại** ở góc trên bên phải.
 
-  Clears first-party promotional content served by <code>NoticeMgrApiImpl</code> (<code>SystemMessage</code>) without affecting camera alarm notifications:
+### Quảng cáo và khuyến mãi
 
-  - <strong>List banners:</strong> home device list (top &amp; bottom), <em>Me</em> page carousel, event page, and monitor event/float banners.
-  - <strong>Single &amp; floating promos:</strong> corner floating promo icons (e.g., annual plan badges) and main head banners.
-  - <strong>Fullscreen popups:</strong> AI upsell, community, and gift promotion dialogs (<code>getMainNotice</code>, <code>getPushMainNotice</code>).
-</details>
+| Tùy chọn | Mặc định |
+|---|---|
+| Chặn quảng cáo mở app và banner | Bật |
+| Ẩn banner khuyến mãi và icon nổi | Bật |
+| Chặn popup quảng bá toàn màn hình | Bật |
+| Ẩn tab H5 / Mall | Bật |
+| Ẩn nút "Bỏ quảng cáo" | Bật |
+| Chặn video thưởng | **Tắt** |
 
-### UI Cleanup &amp; Camera Experience
+### Giao diện
 
-<details>
-  <summary><code>Clean Yoosee UI</code></summary>
+| Tùy chọn | Mặc định |
+|---|---|
+| Ẩn nhãn "Đã hết hạn" / "Chưa kích hoạt" trên thẻ camera | Bật |
+| Dọn tab Của tôi (quyền lợi, đơn hàng, SVIP, Xu) | Bật |
+| Ẩn nút tai nghe hỗ trợ | **Tắt** |
 
-  Declutters the main screens while keeping core camera controls intact:
+### Camera và trình phát
 
-  - Hides expired/inactive Cloud &amp; 4G badges (<code>Expired</code> / <code>Inactive</code>) on every camera card via <code>DeviceFunctionView</code>.
-  - Collapses promotional cards on the <em>Me</em> tab (Equity Services, My Orders, SVIP, and Coins).
-  - Optional toggle (off by default) to hide the top-right support / AI assistant headset icon.
-  - Stops automatic clipboard scanning on app foreground (<code>ClipboardContentProcessor</code>) and suppresses spurious <code>Operation failed(10901050)</code> toasts.
-</details>
+| Tùy chọn | Mặc định |
+|---|---|
+| Bỏ watermark Yoosee trên ảnh chụp và video | Bật |
+| Giữ màn hình sáng khi xem camera | Bật |
+| Giải mã video bằng phần cứng | Theo thiết bị (bật trên máy 64-bit) |
+| Dùng trình phát QPlayer | Theo cấu hình của app |
 
-<details>
-  <summary><code>Yoosee Camera &amp; Player Enhancements</code></summary>
+### Quyền riêng tư và hệ thống
 
-  - <strong>Remove Yoosee watermark:</strong> returns an empty watermark filter in <code>WaterMarkConfig</code> so camera snapshots and recordings stay clean.
-  - <strong>Keep screen awake:</strong> applies <code>FLAG_KEEP_SCREEN_ON</code> automatically on live monitor and playback screens.
-  - <strong>Allow screenshots everywhere:</strong> clears <code>FLAG_SECURE</code> across activities via <code>ActivityLifecycleCallbacks</code>.
-  - <strong>Hardware Video Decoding &amp; QPlayer:</strong> Hardware Decode hooks <code>DebugApiImpl.getEncodeDecodeOption()</code> (read by <code>LivePlayer</code> &amp; <code>SDPlaybackPlayer</code>) for smoother playback and lower CPU/heat; QPlayer syncs with <code>DebugKeyValueKit</code>.
-</details>
+| Tùy chọn | Mặc định |
+|---|---|
+| Khởi động nhanh | Bật |
+| Tắt kiểm tra cập nhật trong app | Bật |
+| Cho phép chụp màn hình | Bật |
+| Chặn thống kê quảng cáo | Bật |
+| Chặn SensorsData | Bật |
+| Chặn Firebase Analytics và Bugly | Bật |
+| Ẩn lỗi 10901050 và tắt tự đọc clipboard | Bật |
 
-### Privacy &amp; Performance
+Mục **Tiện ích** còn có menu Debug nội bộ của Yoosee (đã dịch) và nút đặt lại mặc định.
 
-Reduce startup delay, RAM usage, battery drain, and unnecessary analytics uploads.
+## Điều cần biết
 
-<details>
-  <summary><code>Block Yoosee Ad &amp; Sensors Tracking</code></summary>
+- **Video thưởng:** khi để nguyên mặc định, SDK quảng cáo vẫn được nạp để video thưởng hoạt động. Bật "Chặn video thưởng" (giữ "Chặn quảng cáo" và "Khởi động nhanh" đang bật) thì app bỏ hẳn SDK quảng cáo lúc mở.
+- **Fast Start:** patch này xóa một số thành phần tự khởi động của SDK quảng cáo ngay trong APK. Tắt tùy chọn trong app không khôi phục chúng. Nếu video thưởng gặp lỗi, hãy patch lại và bỏ chọn **Yoosee Fast Start**.
+- **Gói trả phí:** lưu trữ đám mây, tính năng AI và các dịch vụ được máy chủ xác thực **không** thể mở khóa bằng patch.
+- Đây là dự án cá nhân, không liên quan đến Yoosee hay Gwell. Bạn tự chịu rủi ro khi sử dụng.
 
-  Stops periodic ad telemetry uploads (<code>GwAdManager.uploadAdData()</code>), SensorsData event tracking (<code>SensorsDataAPI.track(String, JSONObject)</code>), Firebase Analytics events (<code>FirebaseAnalytics.logEvent(String, Bundle)</code>), and Tencent Bugly crash report initialization (<code>CrashReport.initCrashReport(...)</code>).
-</details>
+## Build từ mã nguồn
 
-<details>
-  <summary><code>Yoosee Fast Start</code></summary>
-
-  Optimizes cold launch speed and memory usage:
-
-  - Removes 5 third-party ad/telemetry auto-init entries from <code>AndroidManifest.xml</code> (<code>AppLovinInitProvider</code>, <code>VungleProvider</code>, <code>BigoAdsProvider</code>, <code>FlyProvider</code>, and Unity <code>AdsSdkInitializer</code>) that normally run before <code>Application.onCreate()</code>.
-  - Removes the forced <code>500ms</code> splash screen hold in <code>LogoActivityVM</code>.
-  - Skips <code>GwAdSdk.init(Context, GwAdConfig)</code> when ad blocking and fast startup are enabled.
-</details>
-
-<details>
-  <summary><code>Disable Yoosee App Updates</code></summary>
-
-  Blocks in-app update checks and update dialogs in <code>AppUpdateApiImpl</code> (<code>checkAppUpdate</code>, <code>appUpdateWithAppUpdateDialog</code>, <code>shouldCheckNeedUpdate</code>) so updates do not overwrite the patched APK.
-</details>
-
-### Settings &amp; Google Services
-
-<details>
-  <summary><code>Yoosee Mod Settings</code></summary>
-
-  Required base patch that initializes <code>SharedPreferences("morphe_yoosee_mod")</code> in <code>YooseeApplication.onCreate()</code>, adds a native-styled <strong>Yoosee Mod Settings</strong> row (with current mod version <code>v1.4.2</code>) right above <em>About</em> in <code>SettingFrag</code> (plus a fallback long-press shortcut on the Settings gear icon), opens a full-screen Yoosee-native settings page with custom blue pill switches and <code>@longhangoc</code> GitHub credits, and automatically translates Yoosee's internal Chinese <strong>Debug</strong> screen (<code>ComposeDebugActivity</code>, its <code>CommonDialogX</code> Restart/Relogin dialogs, and legacy <code>DebugActivity</code>) into <strong>Vietnamese &amp; English</strong> following the app locale.
-
-  All <strong>20 toggles</strong> inside the dialog (saved instantly on switch):
-
-  - <strong>Ads &amp; Promotions</strong>
-    - Block ads (Splash &amp; Banner) — default: <code>ON</code>
-    - Hide promo banners &amp; floating icons — default: <code>ON</code>
-    - Block fullscreen promo popups — default: <code>ON</code>
-    - Hide H5 / Mall tab — default: <code>ON</code>
-    - Hide "Remove Ads" button (<code>FreeAdButton</code>) — default: <code>ON</code>
-    - Block rewarded video ads — default: <code>OFF</code>
-  - <strong>UI Cleanup</strong>
-    - Hide "Expired" / "Inactive" badges — default: <code>ON</code>
-    - Declutter Me tab (Equity Services, Orders, SVIP, Coins) — default: <code>ON</code>
-    - Hide support headset icon — default: <code>OFF</code>
-  - <strong>Camera &amp; Player</strong>
-    - Remove Yoosee watermark — default: <code>ON</code>
-    - Keep screen awake while viewing — default: <code>ON</code>
-    - Hardware video decoding (<code>DebugApiImpl.getEncodeDecodeOption()</code>) — defaults to device behavior (ON on 64-bit, OFF on 32-bit-only)
-    - Use QPlayer engine (<code>enable_q_player</code>) — synced with Yoosee player config
-  - <strong>Privacy &amp; System</strong>
-    - Fast start (skip 500ms splash hold &amp; ad SDK init on launch) — default: <code>ON</code>
-    - Disable in-app updates — default: <code>ON</code>
-    - Allow screenshots everywhere (clear <code>FLAG_SECURE</code>) — default: <code>ON</code>
-    - Block ad telemetry uploads — default: <code>ON</code>
-    - Block SensorsData tracking — default: <code>ON</code>
-    - Block background tracking (Firebase &amp; Bugly) — default: <code>ON</code>
-    - Hide error <code>10901050</code> &amp; disable startup clipboard auto-scan — default: <code>ON</code>
-
-  Also includes automatic <strong>Vietnamese &amp; English</strong> localization for both Mod Settings and the internal Debug page, a native <strong>MicroG-RE status row</strong>, quick actions for Yoosee's internal <code>ComposeDebugActivity</code> (<strong>Debug</strong>), <strong>Reset</strong>, one-tap <strong>Restart</strong> in the top bar, and clickable <strong>About &amp; GitHub</strong> credit rows (<code>@longhangoc</code>).
-</details>
-
-<details>
-  <summary><code>GmsCore support</code> <em>(on by default)</em></summary>
-
-  Redirects Google Play Services &amp; Google Sign-In to <strong>Morphe MicroG-RE</strong> (<code>app.morphe.android.gms</code>) with signature spoofing using the verified original Yoosee SHA-1 (<code>e93f3b95893e95674539c033f012746e019465be</code>):
-
-  - Routes Android 14+ (API 34+) AndroidX <code>CredentialManager</code> from the OS framework provider to <code>CredentialProviderPlayServicesImpl</code> so <code>GetSignInWithGoogleOption</code> binds to MicroG-RE's <code>IdentitySignInService</code>.
-  - Bypasses <code>GoogleSignatureVerifier</code> and checks MicroG-RE availability in <code>GooglePlayServicesUtilLight</code>.
-  - Hooks both Google Sign-In entry points (<code>com.jwkj.account.compose.thirdlogin.GoogleLoginStrategy</code> and <code>com.jwkj.impl_third.strategy.GoogleLoginStrategy</code>) to show a localized prompt with a direct link to download <a href="https://github.com/MorpheApp/MicroG-RE/releases/latest">Morphe MicroG-RE</a> if it is not installed.
-  - Configurable <strong>Package name</strong> option (default: <code>app.morphe.com.yoosee</code> to install alongside the official app).
-  - Rewrites GMS/C2DM permissions (including <code>com.yoosee.push.permission.MESSAGE</code>), actions, authorities, and <code>content://</code> URIs to avoid duplicate permission conflicts when installed alongside the official app.
-</details>
-
-## Supported Version
-
-| App | Package | Target Version | Latest Mod Version |
-| --- | --- | --- | --- |
-| Yoosee | <code>com.yoosee</code> | <code>6.48.1</code> | <code>v1.4.2</code> |
-
-## Install
-
-Add this repository as a Morphe source:
-
-- [Open in Morphe](https://morphe.software/add-source?github=longhangoc/yoosee-morphe-patches)
-- Or manually add `https://github.com/longhangoc/yoosee-morphe-patches`
-
-You can also download the latest prebuilt `.mpp` bundle directly from the [Releases](https://github.com/longhangoc/yoosee-morphe-patches/releases/latest) page and apply it with [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop) or Morphe Manager.
-
-## Notes
-
-- To use Google Sign-In in the patched app, install [Morphe MicroG-RE](https://github.com/MorpheApp/MicroG-RE/releases/latest) (`app.morphe.android.gms`) and sign in to your Google account there first. If it is missing, tapping Google Sign-In will display a prompt to download it.
-- Both **Yoosee Mod Settings** (`Cài đặt Yoosee Mod`) and the internal **Debug** screen automatically switch between **Vietnamese** and **English** based on the app's language setting.
-- Toggles save instantly; tap **Restart app** (`Khởi động lại app`) in the dialog footer to apply changes immediately.
-- Server-verified paid features (Cloud Storage, AI subscriptions, Play Billing) cannot be unlocked client-side.
-
-## Build
-
-Requires **JDK 21+** and the **Android SDK** (`ANDROID_HOME`).
-
-Build the Android patch bundle:
+Cần JDK 21 và Android SDK (`ANDROID_HOME`).
 
 ```bash
-./gradlew :patches:buildAndroid
+./gradlew :patches:buildAndroid   # tạo patches/build/libs/*.mpp
+./gradlew generatePatchesList     # cập nhật patches-list.json
 ```
 
-On Windows PowerShell:
+Trên Windows dùng `.\gradlew.bat`. Việc phát hành do GitHub Actions thực hiện khi có commit `fix:` hoặc `feat:` trên nhánh `main`.
 
-```powershell
-.\gradlew.bat :patches:buildAndroid
-```
+## Giấy phép
 
-Regenerate patch metadata:
-
-```bash
-./gradlew generatePatchesList
-```
-
-Generated outputs:
-
-- `patches/build/libs/*.mpp`
-- `patches-list.json`
-- `patches-bundle.json`
-
-## License
-
-Released under the [GNU General Public License v3.0](LICENSE).
+[GNU General Public License v3.0](LICENSE). Tác giả: [@longhangoc](https://github.com/longhangoc).
