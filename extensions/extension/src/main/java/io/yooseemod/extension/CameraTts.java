@@ -11,7 +11,10 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.media.AudioFormat;
+import android.media.AudioManager;
 import android.media.AudioRecord;
+import android.media.AudioTrack;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -34,6 +37,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
@@ -230,6 +234,7 @@ public final class CameraTts {
 
         final boolean[] sending = {false};
         final TextToSpeech[] engine = {null};
+        final AudioTrack[] playing = {null};
 
         final Dialog dialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_Light_Dialog_NoActionBar);
         dialog.setContentView(sheet);
@@ -242,6 +247,10 @@ public final class CameraTts {
         close.setOnClickListener(v -> dialog.dismiss());
         dialog.setOnDismissListener(d -> {
             voicePicker.stop();
+            VieNeu.release();
+            if (playing[0] != null) {
+                playing[0].release();
+            }
             prefs.edit().putInt("tts_rate", percent(rate)).putInt("tts_pitch", percent(pitch)).apply();
             if (!sending[0]) {
                 engine[0].shutdown();
@@ -273,6 +282,47 @@ public final class CameraTts {
             if (!voicePicker.apply(tts)) {
                 toast(activity, "Giọng này chưa dùng được. Hãy tải giọng trong cài đặt Chuyển văn bản thành giọng nói của máy.",
                         "This voice is not available. Download it in the phone's text-to-speech settings.");
+                return;
+            }
+            tts.stop();
+            if (playing[0] != null) {
+                playing[0].release();
+                playing[0] = null;
+            }
+            int voice = voicePicker.vieNeuVoice();
+            if (voice >= 0) {
+                setReady(preview, false);
+                setReady(send, false);
+                toast(activity, "Đang tạo giọng nói…", "Creating the speech…");
+                Context context = activity.getApplicationContext();
+                float speed = percent(rate) / 100f;
+                float height = percent(pitch) / 100f;
+                VieNeu.WORKER.execute(() -> {
+                    TtsPcm pcm = null;
+                    try {
+                        pcm = VieNeu.speak(context, voice, text, speed, height);
+                    } catch (Throwable t) { // also when the native library does not load
+                        android.util.Log.e("MorpheTts", "Cannot create speech", t);
+                    }
+                    TtsPcm result = pcm;
+                    MAIN.post(() -> {
+                        if (result == null) {
+                            toast(context, "Không tạo được giọng nói.", "Could not create the speech.");
+                        } else if (v == send) {
+                            startTalking(context, result, deviceId);
+                        } else if (dialog.isShowing()) {
+                            playing[0] = play(result);
+                            if (playing[0] == null) {
+                                toast(context, "Không phát được trên điện thoại.", "Could not play it on the phone.");
+                            }
+                        }
+                        setReady(preview, true);
+                        setReady(send, true);
+                    });
+                });
+                if (v == send) {
+                    dialog.dismiss();
+                }
                 return;
             }
             tts.setSpeechRate(percent(rate) / 100f);
@@ -320,10 +370,8 @@ public final class CameraTts {
                     return;
                 }
                 TtsPcm pcm = null;
-                try (RandomAccessFile in = new RandomAccessFile(file, "r")) {
-                    byte[] wav = new byte[(int) in.length()];
-                    in.readFully(wav);
-                    pcm = TtsPcm.parseWav(wav);
+                try {
+                    pcm = TtsPcm.parseWav(readFile(file));
                 } catch (Exception e) {
                     android.util.Log.e("MorpheTts", "Cannot read speech", e);
                 }
@@ -342,6 +390,27 @@ public final class CameraTts {
         MAIN.postDelayed(() -> finish.accept(null), SYNTHESIS_TIMEOUT_MS);
         if (tts.synthesizeToFile(text, new Bundle(), file, UTTERANCE_SEND) != TextToSpeech.SUCCESS) {
             finish.accept(null);
+        }
+    }
+
+    /** Returns null when the phone cannot play it. */
+    private static AudioTrack play(TtsPcm pcm) {
+        byte[] sound = pcm.convert(pcm.sampleRate, 1);
+        AudioTrack track = new AudioTrack(AudioManager.STREAM_MUSIC, pcm.sampleRate, AudioFormat.CHANNEL_OUT_MONO,
+                AudioFormat.ENCODING_PCM_16BIT, sound.length, AudioTrack.MODE_STATIC);
+        if (track.write(sound, 0, sound.length) != sound.length) {
+            track.release();
+            return null;
+        }
+        track.play();
+        return track;
+    }
+
+    static byte[] readFile(File file) throws IOException {
+        try (RandomAccessFile in = new RandomAccessFile(file, "r")) {
+            byte[] bytes = new byte[(int) in.length()];
+            in.readFully(bytes);
+            return bytes;
         }
     }
 

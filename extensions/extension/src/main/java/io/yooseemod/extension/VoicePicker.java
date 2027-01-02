@@ -17,7 +17,6 @@ import android.widget.Spinner;
 import android.widget.TextView;
 
 import java.io.File;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -32,12 +31,15 @@ import java.util.Set;
 final class VoicePicker {
     private static final String[] LANGUAGES = {"vi", "en"};
     private static final String UTTERANCE_MEASURE = "measure";
+    /** Starts the names of the voices that {@link VieNeu} speaks, the others belong to the phone's engine. */
+    private static final String VIENEU = "VieNeu-";
 
     private final Context context;
     private final SharedPreferences prefs;
     private final TextView[] languageButtons = new TextView[LANGUAGES.length];
     private final TextView[] genderButtons = new TextView[VoiceGender.values().length];
     private final Spinner spinner;
+    private final TextView download;
     private final List<Voice> available = new ArrayList<>();
     /** The voices in the spinner, in the same order. */
     private final List<Voice> shown = new ArrayList<>();
@@ -72,6 +74,14 @@ final class VoicePicker {
         form.addView(CameraTts.row(context, tr(context, "Ngôn ngữ", "Language"), segments(languageButtons)));
         form.addView(CameraTts.row(context, tr(context, "Giới tính", "Gender"), segments(genderButtons)));
         form.addView(CameraTts.row(context, tr(context, "Giọng đọc", "Voice"), spinner));
+        download = CameraTts.button(context, "", YooseeModSettings.COLOR_PRIMARY, CameraTts.COLOR_FIELD);
+        download.setTextSize(14);
+        download.setOnClickListener(v -> {
+            VieNeu.download(context);
+            showDownload();
+        });
+        form.addView(download, new LinearLayout.LayoutParams(-1, dp(context, 36)));
+        addVieNeu();
         selectLanguage(language);
     }
 
@@ -91,13 +101,17 @@ final class VoicePicker {
                 }
             }
         }
-        // Offline voices first, then American English before the other accents.
+        // VieNeu and offline voices first, then American English before the other accents.
         available.sort((a, b) -> {
-            int order = Boolean.compare(a.isNetworkConnectionRequired(), b.isNetworkConnectionRequired());
+            int order = Boolean.compare(!a.getName().startsWith(VIENEU), !b.getName().startsWith(VIENEU));
+            if (order == 0) {
+                order = Boolean.compare(a.isNetworkConnectionRequired(), b.isNetworkConnectionRequired());
+            }
             if (order == 0) {
                 order = Boolean.compare(!a.getLocale().getCountry().startsWith("US"), !b.getLocale().getCountry().startsWith("US"));
             }
-            return order != 0 ? order : a.getName().compareTo(b.getName());
+            // The VieNeu voices keep the order of their pack.
+            return order != 0 || a.getName().startsWith(VIENEU) ? order : a.getName().compareTo(b.getName());
         });
         for (Voice voice : available) {
             int hz = prefs.getInt("tts_hz_" + id(voice), 0);
@@ -124,7 +138,7 @@ final class VoicePicker {
                 }
                 int hz = 0;
                 try {
-                    hz = TtsPcm.parseWav(Files.readAllBytes(sample.toPath())).pitch();
+                    hz = TtsPcm.parseWav(CameraTts.readFile(sample)).pitch();
                 } catch (Exception e) {
                     android.util.Log.e("MorpheTts", "Cannot measure voice", e);
                 }
@@ -147,11 +161,36 @@ final class VoicePicker {
             }
         });
         selectLanguage(language);
+        VieNeu.onProgress = () -> {
+            if (VieNeu.progress < 0) {
+                addVieNeu();
+                selectLanguage(language);
+            }
+            showDownload();
+        };
+    }
+
+    private void addVieNeu() {
+        int place = 0;
+        for (String line : VieNeu.voices(context)) {
+            available.add(place++, new Voice(VIENEU + line.replace('\t', '-'), new Locale("vi", "VN"),
+                    Voice.QUALITY_VERY_HIGH, Voice.LATENCY_HIGH, false, null));
+        }
+    }
+
+    private void showDownload() {
+        boolean wanted = language.equals("vi") && VieNeu.isSupported() && VieNeu.voices(context).isEmpty();
+        download.setVisibility(wanted ? View.VISIBLE : View.GONE);
+        CameraTts.setReady(download, VieNeu.progress < 0);
+        download.setText(VieNeu.progress < 0
+                ? tr(context, "Tải giọng hay hơn (", "Download better voices (") + VieNeu.SIZE_MB + " MB)"
+                : tr(context, "Đang tải giọng… ", "Downloading voices… ") + VieNeu.progress + "%");
     }
 
     /** Must be called before the engine is used for anything but a preview. */
     void stop() {
         tts = null;
+        VieNeu.onProgress = null;
         sample.delete();
     }
 
@@ -202,7 +241,19 @@ final class VoicePicker {
         }
         Voice voice = shown.get(spinner.getSelectedItemPosition());
         prefs.edit().putString("tts_voice_" + language, voice.getName()).apply();
-        return tts.setVoice(voice) == TextToSpeech.SUCCESS;
+        return vieNeuVoice() >= 0 || tts.setVoice(voice) == TextToSpeech.SUCCESS;
+    }
+
+    /** The number of the selected voice in the VieNeu pack, or -1 for a voice of the phone's engine. */
+    int vieNeuVoice() {
+        String name = shown.isEmpty() ? "" : shown.get(spinner.getSelectedItemPosition()).getName();
+        List<String> names = VieNeu.voices(context);
+        for (int i = 0; i < names.size(); i++) {
+            if (name.equals(VIENEU + names.get(i).replace('\t', '-'))) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private void selectLanguage(String choice) {
@@ -213,6 +264,7 @@ final class VoicePicker {
         }
         language = choice;
         measureNext();
+        showDownload();
         for (int i = 0; i < LANGUAGES.length; i++) {
             highlight(languageButtons[i], LANGUAGES[i].equals(choice));
         }
@@ -248,6 +300,10 @@ final class VoicePicker {
         for (Voice voice : shown) {
             if (voice.getName().equals(wanted)) {
                 selected = names.size();
+            }
+            if (voice.getName().startsWith(VIENEU)) {
+                names.add(voice.getName().split("-")[1]);
+                continue;
             }
             String id = id(voice);
             Integer number = numbers.get(id);

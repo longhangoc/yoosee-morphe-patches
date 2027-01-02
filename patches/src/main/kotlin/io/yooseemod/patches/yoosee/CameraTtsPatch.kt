@@ -2,6 +2,7 @@ package io.yooseemod.patches.yoosee
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceFile
 import app.morphe.patcher.patch.resourceXml
@@ -70,6 +71,20 @@ val cameraTtsPatch = patch(
                 "invoke-static { v${read.registerC}, v${read.registerD}, v${read.registerE}, v${read.registerF} }, " +
                     "$TTS_CLASS->readMic(Landroid/media/AudioRecord;[BII)I"
             )
+        }
+
+        // The native libraries of ONNX Runtime are in the downloaded voice pack, where Android does not look for them.
+        mutableClassDefBy("Lai/onnxruntime/OnnxRuntime;").methods.forEach { method ->
+            method.implementation?.instructions?.withIndex()?.filter {
+                (it.value as? ReferenceInstruction)?.reference.toString() ==
+                    "Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V"
+            }?.forEach { (index, load) ->
+                method.replaceInstruction(
+                    index,
+                    "invoke-static { v${(load as FiveRegisterInstruction).registerC} }, " +
+                        "Lio/yooseemod/extension/VieNeu;->loadLibrary(Ljava/lang/String;)V"
+                )
+            }
         }
 
         // Solid speech bubble with a "T", in the size and colour of the app's other function icons.

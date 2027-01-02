@@ -38,6 +38,7 @@ Gõ một câu và camera sẽ đọc câu đó. Mở camera rồi bấm **Nhậ
 3. Bấm **Nghe thử** để nghe trên điện thoại, hoặc **Gửi** để phát ra loa camera.
 
 - Camera phải hỗ trợ đàm thoại, và điện thoại cần có bộ đọc văn bản, ví dụ của Google. Có thể tải thêm giọng trong phần cài đặt chuyển văn bản thành giọng nói của Android.
+- **Giọng Việt tự nhiên hơn:** bấm **Tải giọng hay hơn** (72 MB, tải một lần) để thêm bốn giọng của [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS). Các giọng này chạy ngay trên điện thoại, không cần mạng. Cần điện thoại ARM 64-bit.
 - Yoosee vẫn mở micro, nhưng tiếng thu được bị thay hoàn toàn bằng giọng đọc. Chỉ khi camera mất hơn 45 giây mới mở đàm thoại thì tiếng micro thật mới có thể lọt ra.
 - Android không cho biết giọng nào là nữ hay nam, nên app tự đo độ cao của những giọng chưa biết, một lần, khi bạn mở bảng lần đầu. Giọng không đo được nằm ở mục **Khác**.
 - Nếu camera không phát tiếng hoặc tiếng quá nhỏ, hãy kiểm tra âm lượng trong cài đặt của camera trước.

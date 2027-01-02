@@ -12,7 +12,7 @@ final class TtsPcm {
     final int sampleRate;
     final short[] samples;
 
-    private TtsPcm(int sampleRate, short[] samples) {
+    TtsPcm(int sampleRate, short[] samples) {
         this.sampleRate = sampleRate;
         this.samples = samples;
     }
