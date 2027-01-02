@@ -18,33 +18,26 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
-import android.speech.tts.Voice;
 import android.text.InputFilter;
+import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.File;
 import java.io.RandomAccessFile;
 import java.lang.ref.WeakReference;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
 import java.util.function.Consumer;
 
 /** Types text, speaks it with the phone's TTS engine and sends it through the camera's own talk channel. */
@@ -53,8 +46,8 @@ public final class CameraTts {
     private static final int FUNCTION_TALK = 11;
     private static final int FUNCTION_TTS = 1000;
     private static final String UTTERANCE_SEND = "send";
-    private static final int COLOR_TEXT = 0xE6000000;
-    private static final int COLOR_FIELD = 0xFFF5F5F5;
+    static final int COLOR_TEXT = 0xE6000000;
+    static final int COLOR_FIELD = 0xFFF5F5F5;
     private static final int MAX_TEXT = 500;
     private static final long TICK_MS = 250;
     private static final long MIC_IDLE_MS = 800;
@@ -81,10 +74,6 @@ public final class CameraTts {
         volatile boolean finished;
         volatile long finishedAt;
         boolean releasing;
-        // Diagnostics of the test build.
-        volatile long firstReadAt;
-        volatile String mic = "";
-        volatile int sentPeak = -1;
         private byte[] pcm;
         private int position;
 
@@ -95,9 +84,6 @@ public final class CameraTts {
         synchronized void fill(int sampleRate, int channels, byte[] buffer, int offset, int length) {
             lastReadAt = SystemClock.elapsedRealtime();
             if (pcm == null) {
-                firstReadAt = lastReadAt;
-                String caller = new Throwable().getStackTrace()[2].getClassName();
-                mic = sampleRate + " Hz, " + channels + " ch, " + caller.substring(caller.lastIndexOf('.') + 1);
                 pcm = source.convert(sampleRate, channels);
             }
             int count = Math.min(length, pcm.length - position);
@@ -109,10 +95,6 @@ public final class CameraTts {
                 finished = true;
             }
         }
-
-        synchronized int percentRead() {
-            return pcm == null ? 0 : (int) (100L * position / pcm.length);
-        }
     }
 
     /** Replaces every AudioRecord.read([BII) of the talk feature. The real read keeps the timing. */
@@ -123,42 +105,6 @@ public final class CameraTts {
             current.fill(record.getSampleRate(), record.getChannelCount(), buffer, offset, count);
         }
         return count;
-    }
-
-    /** Diagnostics: the audio the app really sends, after its echo canceller. */
-    public static void onSend(byte[] buffer) {
-        Speech current = speech;
-        if (current != null) {
-            int peak = Math.max(0, current.sentPeak);
-            for (int i = 0; i + 1 < buffer.length; i += 2) {
-                peak = Math.max(peak, Math.abs((buffer[i + 1] << 8) | (buffer[i] & 0xFF)));
-            }
-            current.sentPeak = peak;
-        }
-    }
-
-    private static void report(Object fragment, Speech current) {
-        try {
-            Activity activity = (Activity) call(fragment, "getActivity");
-            if (activity == null || activity.isFinishing()) {
-                return;
-            }
-            int peak = 0;
-            for (short sample : current.source.samples) {
-                peak = Math.max(peak, Math.abs(sample));
-            }
-            String text = "1. Giọng đọc: " + 1000L * current.source.samples.length / current.source.sampleRate
-                    + " ms, âm lượng " + peak * 100 / 32768 + "%"
-                    + "\n2. Mở đàm thoại: " + (current.firstReadAt == 0 ? "KHÔNG MỞ"
-                            : "sau " + (current.firstReadAt - current.createdAt) + " ms")
-                    + "\n3. Micro: " + current.mic
-                    + "\n4. Đã đưa vào: " + current.percentRead() + "%"
-                    + "\n5. Âm lượng gửi đi: " + (current.sentPeak < 0 ? "không đo được" : current.sentPeak * 100 / 32768 + "%");
-            new android.app.AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
-                    .setTitle("Chẩn đoán (bản thử 4)").setMessage(text).setPositiveButton("OK", null).show();
-        } catch (Throwable t) {
-            android.util.Log.e("MorpheTts", "Cannot report", t);
-        }
     }
 
     /** Called from MonitorViewFragment.onResume. */
@@ -224,7 +170,9 @@ public final class CameraTts {
         }
         final SharedPreferences prefs = YooseeModSettings.getPrefs(activity);
 
-        final EditText input = new EditText(activity);
+        // The sheet is always white, so its controls must not take their colors from a dark activity theme.
+        final Context light = new ContextThemeWrapper(activity, android.R.style.Theme_DeviceDefault_Light_Dialog_NoActionBar);
+        final EditText input = new EditText(light);
         input.setHint(tr(activity, "Nhập nội dung cần nói", "Type what to say"));
         input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(MAX_TEXT)});
         input.setTextSize(16);
@@ -233,10 +181,8 @@ public final class CameraTts {
         input.setGravity(Gravity.TOP | Gravity.START);
         input.setPadding(dp(activity, 12), dp(activity, 10), dp(activity, 12), dp(activity, 10));
         input.setBackground(YooseeModSettings.roundedRect(COLOR_FIELD, 0, 0, dp(activity, 8)));
-        final Spinner voicePicker = new Spinner(activity);
-        voicePicker.setContentDescription(tr(activity, "Giọng đọc", "Voice"));
-        final SeekBar rate = slider(activity, prefs.getInt("tts_rate", 100));
-        final SeekBar pitch = slider(activity, prefs.getInt("tts_pitch", 100));
+        final SeekBar rate = slider(light, prefs.getInt("tts_rate", 100));
+        final SeekBar pitch = slider(light, prefs.getInt("tts_pitch", 100));
         final TextView preview = button(activity, tr(activity, "Nghe thử", "Preview"), COLOR_TEXT, COLOR_FIELD);
         final TextView send = button(activity, tr(activity, "Gửi", "Send"), Color.WHITE, YooseeModSettings.COLOR_PRIMARY);
 
@@ -244,7 +190,7 @@ public final class CameraTts {
         form.setOrientation(LinearLayout.VERTICAL);
         form.setPadding(dp(activity, 20), 0, dp(activity, 20), dp(activity, 16));
         form.addView(input, new LinearLayout.LayoutParams(-1, -2));
-        form.addView(row(activity, tr(activity, "Giọng đọc", "Voice"), voicePicker));
+        final VoicePicker voicePicker = new VoicePicker(light, prefs, form);
         form.addView(row(activity, tr(activity, "Tốc độ", "Speed"), rate));
         form.addView(row(activity, tr(activity, "Độ cao giọng", "Pitch"), pitch));
         LinearLayout buttons = new LinearLayout(activity);
@@ -282,7 +228,6 @@ public final class CameraTts {
         sheet.addView(header, new LinearLayout.LayoutParams(-1, dp(activity, 64)));
         sheet.addView(scroll, new LinearLayout.LayoutParams(-1, -2));
 
-        final List<Voice> voices = new ArrayList<>();
         final boolean[] sending = {false};
         final TextToSpeech[] engine = {null};
 
@@ -311,7 +256,7 @@ public final class CameraTts {
                 dialog.dismiss();
                 return;
             }
-            loadVoices(activity, engine[0], voices, voicePicker, prefs.getString("tts_voice", ""));
+            voicePicker.load(engine[0]);
             setReady(preview, true);
             setReady(send, true);
         }));
@@ -324,10 +269,10 @@ public final class CameraTts {
                 return;
             }
             TextToSpeech tts = engine[0];
-            if (!voices.isEmpty()) {
-                Voice voice = voices.get(voicePicker.getSelectedItemPosition());
-                tts.setVoice(voice);
-                prefs.edit().putString("tts_voice", voice.getName()).apply();
+            if (!voicePicker.apply(tts)) {
+                toast(activity, "Giọng này chưa dùng được. Hãy tải giọng trong cài đặt Chuyển văn bản thành giọng nói của máy.",
+                        "This voice is not available. Download it in the phone's text-to-speech settings.");
+                return;
             }
             tts.setSpeechRate(percent(rate) / 100f);
             tts.setPitch(percent(pitch) / 100f);
@@ -343,48 +288,6 @@ public final class CameraTts {
         send.setOnClickListener(speak);
         setReady(preview, false);
         setReady(send, false);
-    }
-
-    private static void loadVoices(Context context, TextToSpeech tts, List<Voice> voices, Spinner picker, String saved) {
-        Set<Voice> available = null;
-        try {
-            available = tts.getVoices();
-        } catch (RuntimeException ignored) {
-            // Some engines crash here; the engine's default voice still works.
-        }
-        if (available != null) {
-            for (Voice voice : available) {
-                Set<String> features = voice.getFeatures(); // null on some engines
-                if (features == null || !features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) {
-                    voices.add(voice);
-                }
-            }
-        }
-        final String language = tr(context, "vi", Locale.getDefault().getLanguage());
-        voices.sort((a, b) -> {
-            boolean aFirst = a.getLocale().getLanguage().equals(language);
-            boolean bFirst = b.getLocale().getLanguage().equals(language);
-            return aFirst != bFirst ? (aFirst ? -1 : 1) : a.getName().compareTo(b.getName());
-        });
-        List<String> names = new ArrayList<>();
-        Map<String, Integer> counts = new HashMap<>();
-        int selected = 0;
-        for (Voice voice : voices) {
-            if (voice.getName().equals(saved)) {
-                selected = names.size();
-            }
-            String locale = voice.getLocale().getDisplayName();
-            int number = counts.merge(locale, 1, Integer::sum);
-            names.add(locale + " " + number
-                    + (voice.isNetworkConnectionRequired() ? tr(context, " (cần mạng)", " (online)") : ""));
-        }
-        if (names.isEmpty()) {
-            names.add(tr(context, "Giọng mặc định của máy", "Phone's default voice"));
-        }
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(picker.getContext(), android.R.layout.simple_spinner_item, names);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        picker.setAdapter(adapter);
-        picker.setSelection(selected);
     }
 
     private static void synthesize(final Context context, final TextToSpeech tts, String text, final String deviceId) {
@@ -473,7 +376,6 @@ public final class CameraTts {
             if (current.releasing && !reading) {
                 if (started || now - current.createdAt > LATE_START_MS) {
                     speech = null;
-                    report(fragment, current);
                 } else {
                     watch(context, fragment, current);
                 }
@@ -517,7 +419,7 @@ public final class CameraTts {
         return bar.getProgress() + 50;
     }
 
-    private static LinearLayout row(Context context, String text, View control) {
+    static LinearLayout row(Context context, String text, View control) {
         LinearLayout row = new LinearLayout(context);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinimumHeight(dp(context, 48));
@@ -530,7 +432,7 @@ public final class CameraTts {
         return row;
     }
 
-    private static TextView button(Context context, String text, int textColor, int fill) {
+    static TextView button(Context context, String text, int textColor, int fill) {
         TextView view = new TextView(context);
         view.setText(text);
         view.setTextSize(16);
@@ -540,7 +442,7 @@ public final class CameraTts {
         return view;
     }
 
-    private static void setReady(View view, boolean ready) {
+    static void setReady(View view, boolean ready) {
         view.setEnabled(ready);
         view.setAlpha(ready ? 1f : 0.3f);
     }
