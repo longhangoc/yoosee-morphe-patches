@@ -3,6 +3,7 @@ package io.yooseemod.extension;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.Arrays;
 
 /** 16-bit WAV speech decoded to mono samples and converted to the microphone's format. */
 final class TtsPcm {
@@ -52,6 +53,47 @@ final class TtsPcm {
             at = body + size + (size & 1);
         }
         throw new IOException("No audio in WAV file");
+    }
+
+    /** Median pitch of the voiced parts in Hz, or 0 when there is no clear voice. Slow, so keep it off the main thread. */
+    int pitch() {
+        int window = sampleRate / 25;
+        int shortest = sampleRate / 400;
+        int longest = sampleRate / 70;
+        int[] found = new int[samples.length / window + 1];
+        int count = 0;
+        double[] likeness = new double[longest + 1];
+        for (int start = 0; start + window + longest <= samples.length; start += window) {
+            double best = 0;
+            for (int lag = shortest; lag <= longest; lag++) {
+                double product = 0;
+                double energy = 1;
+                double shifted = 1;
+                for (int i = start; i < start + window; i++) {
+                    product += samples[i] * samples[i + lag];
+                    energy += samples[i] * samples[i];
+                    shifted += samples[i + lag] * samples[i + lag];
+                }
+                // Near silence is not a voice, whatever its shape.
+                likeness[lag] = energy < window * 90_000.0 ? 0 : product / Math.sqrt(energy * shifted);
+                best = Math.max(best, likeness[lag]);
+            }
+            if (best < 0.7) {
+                continue;
+            }
+            // Multiples of the real period match just as well, so take the first peak that is about as good.
+            for (int lag = shortest + 1; lag < longest; lag++) {
+                if (likeness[lag] > best * 0.9 && likeness[lag] >= likeness[lag - 1] && likeness[lag] >= likeness[lag + 1]) {
+                    found[count++] = sampleRate / lag;
+                    break;
+                }
+            }
+        }
+        if (count < 5) {
+            return 0;
+        }
+        Arrays.sort(found, 0, count);
+        return found[count / 2];
     }
 
     /** Resamples to little-endian 16-bit PCM, with silence on both ends so no word is clipped. */

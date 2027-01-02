@@ -39,7 +39,7 @@ Type a sentence and the camera speaks it. Open a camera, then tap **Type to talk
 
 - The camera must support Talk, and the phone needs a text-to-speech engine, such as Google's. More voices can be downloaded in Android's text-to-speech settings.
 - Yoosee still opens the microphone, but what it records is replaced by the speech. Only if the camera takes more than 45 seconds to start the talk can the real microphone be heard.
-- Android does not say whether a voice is female or male, so this is worked out from the voice name. Voices that are not recognized are listed under **Other**.
+- Android does not say whether a voice is female or male, so the app measures the pitch of voices it does not know, once, the first time you open the sheet. Voices it cannot measure are listed under **Other**.
 - If the camera stays silent or is too quiet, check its own volume in the camera settings first.
 
 To leave the feature out, turn off the **Yoosee Text-to-Speech Talk** patch before patching.

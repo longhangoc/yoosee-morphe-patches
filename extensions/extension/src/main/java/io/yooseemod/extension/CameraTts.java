@@ -58,7 +58,7 @@ public final class CameraTts {
     /** Ending the talk tells the camera to stop at once, so give it time to play what it has buffered. */
     private static final long TAIL_MS = 3_000;
 
-    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private static WeakReference<Object> monitorFragment = new WeakReference<>(null);
     /** While set, the microphone is replaced by this speech, or by silence once the speech is over. */
@@ -241,6 +241,7 @@ public final class CameraTts {
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         close.setOnClickListener(v -> dialog.dismiss());
         dialog.setOnDismissListener(d -> {
+            voicePicker.stop();
             prefs.edit().putInt("tts_rate", percent(rate)).putInt("tts_pitch", percent(pitch)).apply();
             if (!sending[0]) {
                 engine[0].shutdown();
@@ -280,6 +281,7 @@ public final class CameraTts {
                 tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "preview");
                 return;
             }
+            voicePicker.stop();
             sending[0] = true;
             synthesize(activity.getApplicationContext(), tts, text, deviceId);
             dialog.dismiss();

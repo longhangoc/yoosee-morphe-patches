@@ -22,6 +22,15 @@ final class TtsPcmCheck {
                 == (16000 + 2 * 6400) * 4, "stereo, fractional ratio");
         check(TtsPcm.parseWav(wav(8000, 1, 800, 1600)).convert(16000, 1).length
                 == (1600 + 2 * 6400) * 2, "upsampling");
+        for (int hz : new int[]{0, 110, 220}) {
+            byte[] tone = wav(24000, 1, 24000, 48000);
+            ByteBuffer samples = ByteBuffer.wrap(tone).order(ByteOrder.LITTLE_ENDIAN);
+            for (int i = 0; i < 24000; i++) { // 0 is silence; the second harmonic is louder, as in real voices
+                double phase = 2 * Math.PI * hz * i / 24000;
+                samples.putShort(54 + i * 2, (short) (3000 * Math.sin(phase) + 6000 * Math.sin(2 * phase)));
+            }
+            check(Math.abs(TtsPcm.parseWav(tone).pitch() - hz) < 5, "pitch of " + hz + " Hz");
+        }
         for (byte[] bad : new byte[][]{{}, new byte[64], wav(8000, 1, 0, 0)}) {
             try {
                 TtsPcm.parseWav(bad);
