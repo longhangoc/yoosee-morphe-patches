@@ -441,4 +441,56 @@ object ComposeMaterialTextFingerprint : Fingerprint(
     )
 )
 
+// Camera live view and the four places that read the microphone for talking to a camera
 
+object MonitorViewFragmentOnResumeFingerprint : Fingerprint(
+    definingClass = "Lcom/jwkj/impl_monitor/ui/fragment/monitor_view/MonitorViewFragment;",
+    name = "onResume",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    returnType = "V",
+    parameters = emptyList()
+)
+
+object IntercomMicLoopFingerprint : Fingerprint(
+    definingClass = "Lcom/jwkj/iotvideo/player/intercom/AudioCaptureImpl;",
+    name = "mRecordRunnable\$lambda\$1",
+    returnType = "V",
+    parameters = listOf("Lcom/jwkj/iotvideo/player/intercom/AudioCaptureImpl;")
+)
+
+object P2pMicLoopFingerprint : Fingerprint(
+    definingClass = "Lcom/jwkj/p2p/videoplayer/capture/AudioCapture\$1;",
+    name = "run",
+    returnType = "V",
+    parameters = emptyList()
+)
+
+object LegacyMicBufferFingerprint : Fingerprint(
+    definingClass = "Lcom/p2p/core/MediaPlayer;",
+    name = "setAudioBuffer",
+    returnType = "I",
+    parameters = listOf("[B", "I", "[J")
+)
+
+object LegacyMicLoopFingerprint : Fingerprint(
+    definingClass = "Lcom/p2p/core/MediaPlayer\$a;",
+    name = "run",
+    returnType = "V",
+    parameters = emptyList()
+)
+
+// Scrolling function bar under the live view (PTZ, Talk, Cloud...)
+
+object InitMonitorFunctionItemsFingerprint : Fingerprint(
+    definingClass = "Lcom/jwkj/impl_monitor/ui/fragment/functionbar/MonitorFunctionBarVM;",
+    name = "initMonitorFunctionItems",
+    returnType = "Ljava/util/List;",
+    parameters = listOf("Ljava/lang/String;", "Z", "Z")
+)
+
+object ClickFunctionItemFingerprint : Fingerprint(
+    definingClass = "Lcom/jwkj/impl_monitor/ui/fragment/functionbar/MonitorFunctionBarVM;",
+    name = "clickFunctionItem",
+    returnType = "V",
+    parameters = listOf("Lcom/jwkj/impl_monitor/entity/FunctionItem;", "I", "Landroid/view/View;", "Z", "Z")
+)

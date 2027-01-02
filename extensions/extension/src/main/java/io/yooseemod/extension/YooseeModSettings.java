@@ -42,7 +42,7 @@ import java.util.Map;
 public final class YooseeModSettings {
     private static final String PREFS_NAME = "morphe_yoosee_mod";
     private static final String ROW_TAG = "morphe_yoosee_mod_row";
-    private static final String MOD_VERSION = "1.4.3";
+    private static final String MOD_VERSION = "1.5.0";
     private static final String GITHUB_AUTHOR = "longhangoc";
     private static final String GITHUB_PROFILE_URL = "https://github.com/longhangoc";
     private static final String GITHUB_REPO_URL = "https://github.com/longhangoc/yoosee-morphe-patches";
@@ -83,7 +83,7 @@ public final class YooseeModSettings {
     private static final int HW_DEC_VIDEO_FLAG = 2;
 
     // Native Yoosee light UI palette
-    private static final int COLOR_PRIMARY = Color.parseColor("#1677FF");
+    static final int COLOR_PRIMARY = Color.parseColor("#1677FF");
     private static final int COLOR_PRIMARY_LIGHT = Color.parseColor("#4096FF");
     private static final int COLOR_SURFACE = Color.parseColor("#F5F6F8");
     private static final int COLOR_CARD = Color.parseColor("#FFFFFF");
@@ -100,7 +100,7 @@ public final class YooseeModSettings {
     private static final int COLOR_WARN_BG = Color.parseColor("#FFF4E5");
     private static final int COLOR_WARN_FG = Color.parseColor("#B55D00");
 
-    private static volatile Context appContext;
+    static volatile Context appContext;
     private static volatile boolean lifecycleRegistered;
     private static volatile boolean inDebugActivity;
 
@@ -561,7 +561,7 @@ public final class YooseeModSettings {
         return locale != null && "vi".equalsIgnoreCase(locale.getLanguage());
     }
 
-    private static String tr(Context context, String vi, String en) {
+    static String tr(Context context, String vi, String en) {
         return isVietnamese(context) ? vi : en;
     }
 
@@ -697,7 +697,7 @@ public final class YooseeModSettings {
         }
     }
 
-    private static SharedPreferences getPrefs(Context context) {
+    static SharedPreferences getPrefs(Context context) {
         Context ctx = context != null ? context : appContext;
         if (ctx == null) {
             return null;
@@ -1716,7 +1716,7 @@ public final class YooseeModSettings {
         }
     }
 
-    private static GradientDrawable roundedRect(int fillColor, int strokeColor, int strokeWidth, int radiusPx) {
+    static GradientDrawable roundedRect(int fillColor, int strokeColor, int strokeWidth, int radiusPx) {
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.RECTANGLE);
         d.setColor(fillColor);
@@ -1736,7 +1736,7 @@ public final class YooseeModSettings {
         return d;
     }
 
-    private static int dp(Context context, int value) {
+    static int dp(Context context, int value) {
         return Math.round(TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP,
                 value,

@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-01T12:34:22",
-  "description": "## [1.4.3](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.4.2...v1.4.3) (2027-01-01)\n\n### 🐛 Bug Fixes\n\n* **yoosee:** restore rewarded ads, keep hidden views hidden and end Google sign-in when MicroG-RE is missing ([5f6b836](https://github.com/longhangoc/yoosee-morphe-patches/commit/5f6b8366a4054db6393e5ad57181703fb6f45557))",
-  "download_url": "https://github.com/longhangoc/yoosee-morphe-patches/releases/download/v1.4.3/patches-1.4.3.mpp",
+  "created_at": "2027-01-02T05:51:15",
+  "description": "## [1.5.0](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.4.3...v1.5.0) (2027-01-02)\n\n### ✨ New Features\n\n* Choose text-to-speech voices by language and gender ([03285fe](https://github.com/longhangoc/yoosee-morphe-patches/commit/03285feb08ea5246f351994f2ca44125adb70ddf))\n* put text-to-speech next to Talk in the function bar ([cec96e9](https://github.com/longhangoc/yoosee-morphe-patches/commit/cec96e9c8f97859a5b2008b6f3dae8f6f8db6089))\n* speak typed text through the camera (prototype) ([60d6e79](https://github.com/longhangoc/yoosee-morphe-patches/commit/60d6e7928886a6801d70afe794ec7b593753f172))\n\n### 🐛 Bug Fixes\n\n* Make text-to-speech talk safe when the camera, screen or engine changes ([f9e54b7](https://github.com/longhangoc/yoosee-morphe-patches/commit/f9e54b7299ca7f4ef11e1e73c15d8f27f1e501ca))",
+  "download_url": "https://github.com/longhangoc/yoosee-morphe-patches/releases/download/v1.5.0/patches-1.5.0.mpp",
   "signature_download_url": "",
-  "version": "1.4.3"
+  "version": "1.5.0"
 }

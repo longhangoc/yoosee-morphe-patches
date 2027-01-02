@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.4.3** (`main`) · **9 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.5.0** (`main`) · **10 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -19,5 +19,6 @@
 | **Yoosee Camera &amp; Player Enhancements** | Removes the Yoosee logo watermark from camera snapshots/recordings, controls hardware video decoding (Live &amp; SD playback), keeps the screen awake while viewing cameras, and removes FLAG_SECURE screenshot restrictions. Controlled from in-app Mod Settings. |
 | **Yoosee Fast Start** | Removes ad/tracking startup providers from AndroidManifest.xml, skips ad SDK initialization on launch when all ads including rewarded ones are blocked, and removes the forced 500ms splash screen delay for faster startup and lower RAM usage. |
 | **Yoosee Mod Settings** | Adds a customizable 'Cài đặt Yoosee Mod' menu inside Yoosee Settings (and long-press shortcut on the gear icon). |
+| **Yoosee Text-to-Speech Talk** | Adds a function next to Talk in the camera live view that speaks typed text through the camera speaker, using the phone's text-to-speech voices. |
 
 ---

@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://morphe.software">Morphe</a> patches for the Yoosee camera app (<code>com.yoosee</code>):<br>
-  ad blocking, a cleaner UI, camera options, less tracking and Google Sign-In through MicroG-RE.
+  ad blocking, a cleaner UI, typed text spoken through the camera, less tracking and Google Sign-In through MicroG-RE.
 </p>
 
 <p align="center">
@@ -28,6 +28,21 @@ By default the app is installed as `app.morphe.com.yoosee`, so it runs alongside
 ### Google Sign-In
 
 Install [Morphe MicroG-RE](https://github.com/MorpheApp/MicroG-RE/releases/latest) and add your Google account to it first. If it is missing, the app shows a dialog with a download link. Signing in with email or phone number does not need MicroG.
+
+## Type to talk
+
+Type a sentence and the camera speaks it. Open a camera, then tap **Type to talk** next to **Talk** in the function bar.
+
+1. Type the text (up to 500 characters).
+2. Pick the language (Vietnamese or English, starting with the app language), a female or male voice, the speed and the pitch.
+3. Tap **Preview** to hear it on the phone, or **Send** to play it on the camera.
+
+- The camera must support Talk, and the phone needs a text-to-speech engine, such as Google's. More voices can be downloaded in Android's text-to-speech settings.
+- Yoosee still opens the microphone, but what it records is replaced by the speech. Only if the camera takes more than 45 seconds to start the talk can the real microphone be heard.
+- Android does not say whether a voice is female or male, so this is worked out from the voice name. Voices that are not recognized are listed under **Other**.
+- If the camera stays silent or is too quiet, check its own volume in the camera settings first.
+
+To leave the feature out, turn off the **Yoosee Text-to-Speech Talk** patch before patching.
 
 ## Yoosee Mod Settings
 
