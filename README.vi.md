@@ -6,7 +6,7 @@
 
 <p align="center">
   Bộ patch <a href="https://morphe.software">Morphe</a> cho ứng dụng camera Yoosee (<code>com.yoosee</code>):<br>
-  chặn quảng cáo, dọn giao diện, thêm tùy chọn camera, giảm theo dõi và đăng nhập Google qua MicroG-RE.
+  chặn quảng cáo, dọn giao diện, nhập chữ để camera đọc, giảm theo dõi và đăng nhập Google qua MicroG-RE.
 </p>
 
 <p align="center">
@@ -28,6 +28,21 @@ Mặc định app được cài dưới tên gói `app.morphe.com.yoosee`, nên 
 ### Đăng nhập Google
 
 Cần cài [Morphe MicroG-RE](https://github.com/MorpheApp/MicroG-RE/releases/latest) và thêm tài khoản Google vào đó trước. Nếu chưa cài, app sẽ hiện hộp thoại kèm link tải. Đăng nhập bằng email hoặc số điện thoại thì không cần MicroG.
+
+## Nhập chữ để nói
+
+Gõ một câu và camera sẽ đọc câu đó. Mở camera rồi bấm **Nhập chữ**, cạnh nút **Thoại** trên thanh chức năng.
+
+1. Gõ nội dung (tối đa 500 ký tự).
+2. Chọn ngôn ngữ (tiếng Việt hoặc tiếng Anh, mặc định theo ngôn ngữ của app), giọng nữ hoặc nam, tốc độ và độ cao giọng.
+3. Bấm **Nghe thử** để nghe trên điện thoại, hoặc **Gửi** để phát ra loa camera.
+
+- Camera phải hỗ trợ đàm thoại, và điện thoại cần có bộ đọc văn bản, ví dụ của Google. Có thể tải thêm giọng trong phần cài đặt chuyển văn bản thành giọng nói của Android.
+- Yoosee vẫn mở micro, nhưng tiếng thu được bị thay hoàn toàn bằng giọng đọc. Chỉ khi camera mất hơn 45 giây mới mở đàm thoại thì tiếng micro thật mới có thể lọt ra.
+- Android không cho biết giọng nào là nữ hay nam, nên app suy ra từ tên giọng. Giọng không nhận ra nằm ở mục **Khác**.
+- Nếu camera không phát tiếng hoặc tiếng quá nhỏ, hãy kiểm tra âm lượng trong cài đặt của camera trước.
+
+Không muốn dùng tính năng này thì bỏ chọn patch **Yoosee Text-to-Speech Talk** trước khi vá.
 
 ## Cài đặt Yoosee Mod
 
