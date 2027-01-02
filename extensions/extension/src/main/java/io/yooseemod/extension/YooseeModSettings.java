@@ -561,7 +561,7 @@ public final class YooseeModSettings {
         return locale != null && "vi".equalsIgnoreCase(locale.getLanguage());
     }
 
-    private static String tr(Context context, String vi, String en) {
+    static String tr(Context context, String vi, String en) {
         return isVietnamese(context) ? vi : en;
     }
 
@@ -697,7 +697,7 @@ public final class YooseeModSettings {
         }
     }
 
-    private static SharedPreferences getPrefs(Context context) {
+    static SharedPreferences getPrefs(Context context) {
         Context ctx = context != null ? context : appContext;
         if (ctx == null) {
             return null;
@@ -1716,7 +1716,7 @@ public final class YooseeModSettings {
         }
     }
 
-    private static GradientDrawable roundedRect(int fillColor, int strokeColor, int strokeWidth, int radiusPx) {
+    static GradientDrawable roundedRect(int fillColor, int strokeColor, int strokeWidth, int radiusPx) {
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.RECTANGLE);
         d.setColor(fillColor);
@@ -1736,7 +1736,7 @@ public final class YooseeModSettings {
         return d;
     }
 
-    private static int dp(Context context, int value) {
+    static int dp(Context context, int value) {
         return Math.round(TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP,
                 value,
