@@ -45,6 +45,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /** Types text, speaks it with the phone's TTS engine and sends it through the camera's own talk channel. */
 @SuppressWarnings("unused")
@@ -58,6 +59,9 @@ public final class CameraTts {
     private static final long TICK_MS = 250;
     private static final long MIC_IDLE_MS = 800;
     private static final long START_TIMEOUT_MS = 15_000;
+    /** A talk that opens late is still muted and closed until this long after sending. */
+    private static final long LATE_START_MS = 45_000;
+    private static final long SYNTHESIS_TIMEOUT_MS = 30_000;
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
@@ -146,7 +150,7 @@ public final class CameraTts {
             Object fragment = monitorFragment.get();
             Activity activity = fragment == null ? null : (Activity) call(fragment, "getActivity");
             if (activity != null) {
-                showDialog(activity);
+                showDialog(activity, (String) call(fragment, "getCurrentDeviceId"));
             }
             return true;
         } catch (Throwable t) {
@@ -155,7 +159,7 @@ public final class CameraTts {
         }
     }
 
-    private static void showDialog(final Activity activity) {
+    private static void showDialog(final Activity activity, final String deviceId) {
         if (speech != null) {
             toast(activity, "Đang nói, chờ chút nhé.", "Still speaking, please wait.");
             return;
@@ -279,7 +283,7 @@ public final class CameraTts {
                 return;
             }
             sending[0] = true;
-            synthesize(activity.getApplicationContext(), tts, text);
+            synthesize(activity.getApplicationContext(), tts, text, deviceId);
             dialog.dismiss();
         };
         preview.setOnClickListener(speak);
@@ -297,7 +301,8 @@ public final class CameraTts {
         }
         if (available != null) {
             for (Voice voice : available) {
-                if (!voice.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) {
+                Set<String> features = voice.getFeatures(); // null on some engines
+                if (features == null || !features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) {
                     voices.add(voice);
                 }
             }
@@ -329,9 +334,23 @@ public final class CameraTts {
         picker.setSelection(selected);
     }
 
-    private static void synthesize(final Context context, final TextToSpeech tts, String text) {
-        final File file = new File(context.getCacheDir(), "morphe_tts.wav");
+    private static void synthesize(final Context context, final TextToSpeech tts, String text, final String deviceId) {
+        final File file = new File(context.getCacheDir(), "morphe_tts_" + SystemClock.elapsedRealtimeNanos() + ".wav");
         tts.stop();
+        final boolean[] finished = {false};
+        final Consumer<TtsPcm> finish = pcm -> {
+            if (finished[0]) {
+                return;
+            }
+            finished[0] = true;
+            file.delete();
+            tts.shutdown();
+            if (pcm == null) {
+                toast(context, "Không tạo được giọng nói.", "Could not create the speech.");
+            } else {
+                startTalking(context, pcm, deviceId);
+            }
+        };
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override
             public void onStart(String id) {
@@ -350,40 +369,35 @@ public final class CameraTts {
                 } catch (Exception e) {
                     android.util.Log.e("MorpheTts", "Cannot read speech", e);
                 }
-                finish(pcm);
+                final TtsPcm result = pcm;
+                MAIN.post(() -> finish.accept(result));
             }
 
             @Override
             public void onError(String id) {
                 if (UTTERANCE_SEND.equals(id)) {
-                    finish(null);
+                    MAIN.post(() -> finish.accept(null));
                 }
             }
-
-            private void finish(final TtsPcm pcm) {
-                file.delete();
-                MAIN.post(() -> {
-                    tts.shutdown();
-                    if (pcm == null) {
-                        toast(context, "Không tạo được giọng nói.", "Could not create the speech.");
-                    } else {
-                        startTalking(context, pcm);
-                    }
-                });
-            }
         });
+        // Engines that lose their connection never report back.
+        MAIN.postDelayed(() -> finish.accept(null), SYNTHESIS_TIMEOUT_MS);
         if (tts.synthesizeToFile(text, new Bundle(), file, UTTERANCE_SEND) != TextToSpeech.SUCCESS) {
-            tts.shutdown();
-            toast(context, "Không tạo được giọng nói.", "Could not create the speech.");
+            finish.accept(null);
         }
     }
 
-    private static void startTalking(Context context, TtsPcm pcm) {
+    private static void startTalking(Context context, TtsPcm pcm, String deviceId) {
         Object fragment = monitorFragment.get();
         try {
-            if (speech != null || fragment == null
-                    || !(Boolean) call(fragment, "isResumed") || (Boolean) call(fragment, "isHidden")) {
+            // The user may have left, or switched to another camera, while the speech was being created.
+            if (fragment == null || !(Boolean) call(fragment, "isResumed") || (Boolean) call(fragment, "isHidden")
+                    || !deviceId.equals(call(fragment, "getCurrentDeviceId"))) {
                 toast(context, "Hãy mở màn hình xem camera rồi gửi lại.", "Open the camera view, then send again.");
+                return;
+            }
+            if (speech != null || (Boolean) call(call(fragment, "getMFgViewModel"), "isTalking")) {
+                toast(context, "Đang đàm thoại, hãy gửi lại sau.", "A talk is in progress, send again later.");
                 return;
             }
             Speech current = new Speech(pcm);
@@ -404,7 +418,11 @@ public final class CameraTts {
             boolean started = current.lastReadAt != 0;
             boolean reading = started && now - current.lastReadAt < MIC_IDLE_MS;
             if (current.releasing && !reading) {
-                speech = null;
+                if (started || now - current.createdAt > LATE_START_MS) {
+                    speech = null;
+                } else {
+                    watch(context, fragment, current);
+                }
                 return;
             }
             if (!current.releasing && !current.finished) {
