@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-02T05:51:15",
-  "description": "## [1.5.0](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.4.3...v1.5.0) (2027-01-02)\n\n### ✨ New Features\n\n* Choose text-to-speech voices by language and gender ([03285fe](https://github.com/longhangoc/yoosee-morphe-patches/commit/03285feb08ea5246f351994f2ca44125adb70ddf))\n* put text-to-speech next to Talk in the function bar ([cec96e9](https://github.com/longhangoc/yoosee-morphe-patches/commit/cec96e9c8f97859a5b2008b6f3dae8f6f8db6089))\n* speak typed text through the camera (prototype) ([60d6e79](https://github.com/longhangoc/yoosee-morphe-patches/commit/60d6e7928886a6801d70afe794ec7b593753f172))\n\n### 🐛 Bug Fixes\n\n* Make text-to-speech talk safe when the camera, screen or engine changes ([f9e54b7](https://github.com/longhangoc/yoosee-morphe-patches/commit/f9e54b7299ca7f4ef11e1e73c15d8f27f1e501ca))",
-  "download_url": "https://github.com/longhangoc/yoosee-morphe-patches/releases/download/v1.5.0/patches-1.5.0.mpp",
+  "created_at": "2027-01-02T06:52:42",
+  "description": "## [1.6.0](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.5.0...v1.6.0) (2027-01-02)\n\n### ✨ New Features\n\n* Offer VieNeu-TTS voices that are downloaded into the app ([4c89464](https://github.com/longhangoc/yoosee-morphe-patches/commit/4c89464604ff6a8451f22d0483ee71b47098ddaa))\n\n### 🐛 Bug Fixes\n\n* Let the patched ONNX Runtime load the downloaded libraries ([244f528](https://github.com/longhangoc/yoosee-morphe-patches/commit/244f528a92c878e0e31fc27696b62a28de90df71))\n* Set the voice pitch limit from labelled Vietnamese voices ([af8897d](https://github.com/longhangoc/yoosee-morphe-patches/commit/af8897d49ba230cc8b8eb2a665d94a0890f08c15))\n* Tell female and male voices apart by their measured pitch ([d3f5742](https://github.com/longhangoc/yoosee-morphe-patches/commit/d3f574217ce02bed3d108faca606a166d1585379))",
+  "download_url": "https://github.com/longhangoc/yoosee-morphe-patches/releases/download/v1.6.0/patches-1.6.0.mpp",
   "signature_download_url": "",
-  "version": "1.5.0"
+  "version": "1.6.0"
 }

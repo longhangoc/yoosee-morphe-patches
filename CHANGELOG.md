@@ -1,3 +1,15 @@
+## [1.6.0](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.5.0...v1.6.0) (2027-01-02)
+
+### ✨ New Features
+
+* Offer VieNeu-TTS voices that are downloaded into the app ([4c89464](https://github.com/longhangoc/yoosee-morphe-patches/commit/4c89464604ff6a8451f22d0483ee71b47098ddaa))
+
+### 🐛 Bug Fixes
+
+* Let the patched ONNX Runtime load the downloaded libraries ([244f528](https://github.com/longhangoc/yoosee-morphe-patches/commit/244f528a92c878e0e31fc27696b62a28de90df71))
+* Set the voice pitch limit from labelled Vietnamese voices ([af8897d](https://github.com/longhangoc/yoosee-morphe-patches/commit/af8897d49ba230cc8b8eb2a665d94a0890f08c15))
+* Tell female and male voices apart by their measured pitch ([d3f5742](https://github.com/longhangoc/yoosee-morphe-patches/commit/d3f574217ce02bed3d108faca606a166d1585379))
+
 ## [1.5.0](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.4.3...v1.5.0) (2027-01-02)
 
 ### ✨ New Features
