@@ -299,15 +299,18 @@ public final class CameraTts {
                 float height = percent(pitch) / 100f;
                 VieNeu.WORKER.execute(() -> {
                     TtsPcm pcm = null;
+                    String error = "";
                     try {
                         pcm = VieNeu.speak(context, voice, text, speed, height);
                     } catch (Throwable t) { // also when the native library does not load
                         android.util.Log.e("MorpheTts", "Cannot create speech", t);
+                        error = "\n" + t;
                     }
                     TtsPcm result = pcm;
+                    String reason = error;
                     MAIN.post(() -> {
                         if (result == null) {
-                            toast(context, "Không tạo được giọng nói.", "Could not create the speech.");
+                            toast(context, "Không tạo được giọng nói." + reason, "Could not create the speech." + reason);
                         } else if (v == send) {
                             startTalking(context, result, deviceId);
                         } else if (dialog.isShowing()) {

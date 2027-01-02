@@ -42,7 +42,7 @@ import java.util.Map;
 public final class YooseeModSettings {
     private static final String PREFS_NAME = "morphe_yoosee_mod";
     private static final String ROW_TAG = "morphe_yoosee_mod_row";
-    private static final String MOD_VERSION = "1.5.1";
+    private static final String MOD_VERSION = "1.6.0";
     private static final String GITHUB_AUTHOR = "longhangoc";
     private static final String GITHUB_PROFILE_URL = "https://github.com/longhangoc";
     private static final String GITHUB_REPO_URL = "https://github.com/longhangoc/yoosee-morphe-patches";

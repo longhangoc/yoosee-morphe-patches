@@ -39,8 +39,9 @@ import ai.onnxruntime.OrtSession;
 /**
  * Vietnamese voices of VieNeu-TTS v3 Nano (https://github.com/pnnbao97/VieNeu-TTS) that run on the phone.
  * The voice pack is downloaded when the user asks for it, see tools/vieneu/build_voice_pack.py.
+ * Public because the patched ONNX Runtime calls {@link #loadLibrary}.
  */
-final class VieNeu {
+public final class VieNeu {
     static final int SIZE_MB = 72;
     private static final String PACK_URL =
             "https://github.com/longhangoc/yoosee-morphe-patches/releases/download/voice-data-1/vieneu-1.zip";
