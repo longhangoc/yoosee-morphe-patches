@@ -25,12 +25,12 @@ enum VoiceGender {
     }
 
     /**
-     * The pitch in Hz that separates male from female voices: the widest gap between the phone's voices, or 195,
-     * which suits Vietnamese speakers (men up to about 180, women from about 210).
+     * The pitch in Hz that separates male from female voices: the widest gap between the phone's voices, or 175.
+     * The 36 labelled Vietnamese voices of VieNeu-TTS measure 90 to 165 for men and 182 to 242 for women.
      * shortcut: a lone low female voice counts as male, let the user correct it if that matters.
      */
     static int limit(Collection<Integer> pitches) {
-        int limit = 195;
+        int limit = 175;
         int widest = 25;
         int previous = 0;
         for (int hz : new TreeSet<>(pitches)) {
