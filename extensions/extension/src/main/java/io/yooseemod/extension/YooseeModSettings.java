@@ -83,7 +83,7 @@ public final class YooseeModSettings {
     private static final int HW_DEC_VIDEO_FLAG = 2;
 
     // Native Yoosee light UI palette
-    private static final int COLOR_PRIMARY = Color.parseColor("#1677FF");
+    static final int COLOR_PRIMARY = Color.parseColor("#1677FF");
     private static final int COLOR_PRIMARY_LIGHT = Color.parseColor("#4096FF");
     private static final int COLOR_SURFACE = Color.parseColor("#F5F6F8");
     private static final int COLOR_CARD = Color.parseColor("#FFFFFF");
@@ -100,7 +100,7 @@ public final class YooseeModSettings {
     private static final int COLOR_WARN_BG = Color.parseColor("#FFF4E5");
     private static final int COLOR_WARN_FG = Color.parseColor("#B55D00");
 
-    private static volatile Context appContext;
+    static volatile Context appContext;
     private static volatile boolean lifecycleRegistered;
     private static volatile boolean inDebugActivity;
 

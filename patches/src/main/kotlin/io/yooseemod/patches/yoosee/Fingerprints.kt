@@ -478,3 +478,19 @@ object LegacyMicLoopFingerprint : Fingerprint(
     returnType = "V",
     parameters = emptyList()
 )
+
+// Scrolling function bar under the live view (PTZ, Talk, Cloud...)
+
+object InitMonitorFunctionItemsFingerprint : Fingerprint(
+    definingClass = "Lcom/jwkj/impl_monitor/ui/fragment/functionbar/MonitorFunctionBarVM;",
+    name = "initMonitorFunctionItems",
+    returnType = "Ljava/util/List;",
+    parameters = listOf("Ljava/lang/String;", "Z", "Z")
+)
+
+object ClickFunctionItemFingerprint : Fingerprint(
+    definingClass = "Lcom/jwkj/impl_monitor/ui/fragment/functionbar/MonitorFunctionBarVM;",
+    name = "clickFunctionItem",
+    returnType = "V",
+    parameters = listOf("Lcom/jwkj/impl_monitor/entity/FunctionItem;", "I", "Landroid/view/View;", "Z", "Z")
+)
