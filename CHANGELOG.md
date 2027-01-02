@@ -1,3 +1,15 @@
+## [1.5.0](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.4.3...v1.5.0) (2027-01-02)
+
+### ✨ New Features
+
+* Choose text-to-speech voices by language and gender ([03285fe](https://github.com/longhangoc/yoosee-morphe-patches/commit/03285feb08ea5246f351994f2ca44125adb70ddf))
+* put text-to-speech next to Talk in the function bar ([cec96e9](https://github.com/longhangoc/yoosee-morphe-patches/commit/cec96e9c8f97859a5b2008b6f3dae8f6f8db6089))
+* speak typed text through the camera (prototype) ([60d6e79](https://github.com/longhangoc/yoosee-morphe-patches/commit/60d6e7928886a6801d70afe794ec7b593753f172))
+
+### 🐛 Bug Fixes
+
+* Make text-to-speech talk safe when the camera, screen or engine changes ([f9e54b7](https://github.com/longhangoc/yoosee-morphe-patches/commit/f9e54b7299ca7f4ef11e1e73c15d8f27f1e501ca))
+
 ## [1.4.3](https://github.com/longhangoc/yoosee-morphe-patches/compare/v1.4.2...v1.4.3) (2027-01-01)
 
 ### 🐛 Bug Fixes
