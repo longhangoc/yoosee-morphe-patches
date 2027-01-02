@@ -72,6 +72,18 @@ val cameraTtsPatch = patch(
             )
         }
 
+        // Diagnostics of the test build: what is left of the speech after the app's echo canceller.
+        IntercomMicLoopFingerprint.method.apply {
+            val (index, put) = implementation!!.instructions.withIndex().single {
+                (it.value as? ReferenceInstruction)?.reference.toString() ==
+                    "Ljava/nio/ByteBuffer;->put([B)Ljava/nio/ByteBuffer;"
+            }
+            addInstructions(
+                index,
+                "invoke-static { v${(put as FiveRegisterInstruction).registerD} }, $TTS_CLASS->onSend([B)V"
+            )
+        }
+
         // Solid speech bubble with a "T", in the size and colour of the app's other function icons.
         resourceFile("res/drawable/ic_morphe_tts.xml").writeText(
             """

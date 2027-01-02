@@ -62,6 +62,8 @@ public final class CameraTts {
     /** A talk that opens late is still muted and closed until this long after sending. */
     private static final long LATE_START_MS = 45_000;
     private static final long SYNTHESIS_TIMEOUT_MS = 30_000;
+    /** Ending the talk tells the camera to stop at once, so give it time to play what it has buffered. */
+    private static final long TAIL_MS = 3_000;
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
@@ -77,7 +79,12 @@ public final class CameraTts {
         final long createdAt = SystemClock.elapsedRealtime();
         volatile long lastReadAt;
         volatile boolean finished;
+        volatile long finishedAt;
         boolean releasing;
+        // Diagnostics of the test build.
+        volatile long firstReadAt;
+        volatile String mic = "";
+        volatile int sentPeak = -1;
         private byte[] pcm;
         private int position;
 
@@ -88,13 +95,23 @@ public final class CameraTts {
         synchronized void fill(int sampleRate, int channels, byte[] buffer, int offset, int length) {
             lastReadAt = SystemClock.elapsedRealtime();
             if (pcm == null) {
+                firstReadAt = lastReadAt;
+                String caller = new Throwable().getStackTrace()[2].getClassName();
+                mic = sampleRate + " Hz, " + channels + " ch, " + caller.substring(caller.lastIndexOf('.') + 1);
                 pcm = source.convert(sampleRate, channels);
             }
             int count = Math.min(length, pcm.length - position);
             System.arraycopy(pcm, position, buffer, offset, count);
             Arrays.fill(buffer, offset + count, offset + length, (byte) 0);
             position += count;
-            finished = position >= pcm.length;
+            if (!finished && position >= pcm.length) {
+                finishedAt = lastReadAt;
+                finished = true;
+            }
+        }
+
+        synchronized int percentRead() {
+            return pcm == null ? 0 : (int) (100L * position / pcm.length);
         }
     }
 
@@ -106,6 +123,42 @@ public final class CameraTts {
             current.fill(record.getSampleRate(), record.getChannelCount(), buffer, offset, count);
         }
         return count;
+    }
+
+    /** Diagnostics: the audio the app really sends, after its echo canceller. */
+    public static void onSend(byte[] buffer) {
+        Speech current = speech;
+        if (current != null) {
+            int peak = Math.max(0, current.sentPeak);
+            for (int i = 0; i + 1 < buffer.length; i += 2) {
+                peak = Math.max(peak, Math.abs((buffer[i + 1] << 8) | (buffer[i] & 0xFF)));
+            }
+            current.sentPeak = peak;
+        }
+    }
+
+    private static void report(Object fragment, Speech current) {
+        try {
+            Activity activity = (Activity) call(fragment, "getActivity");
+            if (activity == null || activity.isFinishing()) {
+                return;
+            }
+            int peak = 0;
+            for (short sample : current.source.samples) {
+                peak = Math.max(peak, Math.abs(sample));
+            }
+            String text = "1. Giọng đọc: " + 1000L * current.source.samples.length / current.source.sampleRate
+                    + " ms, âm lượng " + peak * 100 / 32768 + "%"
+                    + "\n2. Mở đàm thoại: " + (current.firstReadAt == 0 ? "KHÔNG MỞ"
+                            : "sau " + (current.firstReadAt - current.createdAt) + " ms")
+                    + "\n3. Micro: " + current.mic
+                    + "\n4. Đã đưa vào: " + current.percentRead() + "%"
+                    + "\n5. Âm lượng gửi đi: " + (current.sentPeak < 0 ? "không đo được" : current.sentPeak * 100 / 32768 + "%");
+            new android.app.AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+                    .setTitle("Chẩn đoán (bản thử 4)").setMessage(text).setPositiveButton("OK", null).show();
+        } catch (Throwable t) {
+            android.util.Log.e("MorpheTts", "Cannot report", t);
+        }
     }
 
     /** Called from MonitorViewFragment.onResume. */
@@ -420,9 +473,14 @@ public final class CameraTts {
             if (current.releasing && !reading) {
                 if (started || now - current.createdAt > LATE_START_MS) {
                     speech = null;
+                    report(fragment, current);
                 } else {
                     watch(context, fragment, current);
                 }
+                return;
+            }
+            if (!current.releasing && current.finished && reading && now - current.finishedAt < TAIL_MS) {
+                watch(context, fragment, current);
                 return;
             }
             if (!current.releasing && !current.finished) {
